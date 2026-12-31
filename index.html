@@ -1,0 +1,1471 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2f7d5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مصاريف البيت" />
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>مصاريف البيت</title>
+  <!-- Optional web font (app works offline with system fallback if blocked) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --bg-2: #eef4f0;
+      --card: #ffffff;
+      --ink: #1f2d26;
+      --muted: #6f7f76;
+      --line: #e6ece8;
+      --green: #2f7d5c;
+      --green-dark: #1f5f45;
+      --green-soft: #e8f3ee;
+      --sand: #f6efe3;
+      --sand-ink: #8a5a1f;
+      --rose: #d86b5d;
+      --rose-soft: #fdeae8;
+      --shadow: 0 8px 28px rgba(31,45,38,0.07);
+      --radius: 18px;
+      --nav-h: 76px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: calc(var(--nav-h) + 24px);
+    }
+    .app {
+      max-width: 860px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+    /* Top hero */
+    .hero {
+      background: linear-gradient(180deg, #2f7d5c 0%, #3a8f6a 100%);
+      color: #fff;
+      padding: 28px 20px 78px;
+      border-radius: 0 0 28px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      top: -60px; left: -40px;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      bottom: 10px; right: -30px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      backdrop-filter: blur(4px);
+    }
+    .brand h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: rgba(255,255,255,0.86); }
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #b7e3c9; }
+    .sync-dot.offline { background: #f2c9a0; }
+    .sync-dot.ok { background: #9ef0b8; box-shadow: 0 0 0 3px rgba(158,240,184,0.18); }
+
+    .hero-total {
+      margin-top: 26px;
+      position: relative;
+    }
+    .hero-total .label { font-size: 13px; color: rgba(255,255,255,0.84); margin-bottom: 4px; }
+    .hero-total .amount { font-size: 40px; font-weight: 800; line-height: 1.1; }
+    .hero-total .amount small { font-size: 16px; font-weight: 600; color: rgba(255,255,255,0.85); margin-right: 6px; }
+    .hero-total .meta { margin-top: 8px; font-size: 13px; color: rgba(255,255,255,0.86); }
+
+    /* Content area overlapping hero */
+    .content { padding: 0 16px; margin-top: -46px; position: relative; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .card + .card { margin-top: 14px; }
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 0 0 14px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title .icon { font-size: 18px; }
+    .muted { color: var(--muted); }
+
+    /* Quick stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .mini-stat {
+      background: #f8faf9;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .mini-stat .k { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    .mini-stat .v { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+    .mini-stat .v small { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .mini-stat.green .v { color: var(--green-dark); }
+
+    /* Person cards */
+    .people-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .person-card {
+      background: #fbfdfc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .person-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; flex-shrink: 0;
+    }
+    .avatar.p1 { background: var(--green-soft); color: var(--green-dark); }
+    .avatar.p2 { background: var(--sand); color: var(--sand-ink); }
+    .person-name { font-size: 14px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .person-sub { font-size: 11px; color: var(--muted); }
+    .person-amt { font-size: 22px; font-weight: 800; color: var(--ink); }
+    .person-amt small { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 18px;
+      border: none; border-radius: 12px;
+      font-family: inherit; font-size: 15px; font-weight: 800;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--green); color: #fff; width: 100%; box-shadow: 0 6px 16px rgba(47,125,92,0.22); }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-soft { background: var(--green-soft); color: var(--green-dark); }
+    .btn-soft:hover { background: #dbeee6; }
+    .btn-outline { background: #fff; color: var(--muted); border: 1px solid var(--line); }
+    .btn-outline:hover { background: #f8faf9; color: var(--ink); }
+    .btn-danger-soft { background: #fff; color: #b85a50; border: 1px solid #f0ddda; }
+    .btn-sm { padding: 9px 14px; font-size: 13px; }
+    .btn-block { width: 100%; }
+
+    /* Form */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: #41534a; margin-bottom: 6px; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="month"], select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #dbe5df;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: #fbfdfc;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      min-height: 48px;
+    }
+    input:focus, select:focus {
+      border-color: #8fc2a9;
+      box-shadow: 0 0 0 3px rgba(47,125,92,0.08);
+      background: #fff;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.7; }
+
+    /* Expense list */
+    .expense-list { list-style: none; padding: 0; margin: 0; }
+    .expense-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #eef2ef;
+    }
+    .expense-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .expense-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: #f3f7f5;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .expense-body { flex: 1; min-width: 0; }
+    .expense-top { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; flex-wrap: wrap; }
+    .expense-name { font-size: 14px; font-weight: 800; color: var(--ink); }
+    .expense-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .expense-amt { text-align: left; margin-right: auto; padding-right: 8px; flex-shrink: 0; }
+    .expense-amt .num { font-size: 16px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+    .expense-amt .cur { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-flex; align-items: center;
+      padding: 3px 9px; border-radius: 20px;
+      font-size: 11px; font-weight: 700;
+      background: #f0f3f1; color: #5f7067;
+      white-space: nowrap;
+    }
+    .pill.p1 { background: var(--green-soft); color: var(--green-dark); }
+    .pill.p2 { background: var(--sand); color: var(--sand-ink); }
+    .pill.cat { background: #f3f5f3; color: #5e6e66; }
+    .del-btn {
+      background: none; border: none; color: #c2ccc7;
+      width: 34px; height: 34px; border-radius: 10px;
+      cursor: pointer; font-size: 20px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-family: inherit;
+    }
+    .del-btn:hover { background: var(--rose-soft); color: var(--rose); }
+
+    .empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      background: #fafcfb;
+      border: 1px dashed #dbe6e0;
+      border-radius: 14px;
+    }
+
+    /* Filters */
+    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .filters .full { grid-column: span 2; }
+    .filter-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .filter-row .field { flex: 1; min-width: 120px; }
+    .filter-row label { font-size: 12px; margin-bottom: 4px; }
+    .filter-row select, .filter-row input { padding: 10px 12px; min-height: 42px; font-size: 14px; }
+    /* Fixed list */
+    .fixed-list { list-style: none; padding: 0; margin: 0; }
+    .fixed-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 0; border-bottom: 1px dashed #e7ece9;
+    }
+    .fixed-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .fixed-name { font-weight: 700; font-size: 14px; }
+    .fixed-meta { font-size: 12px; color: var(--muted); }
+    .fixed-amt { font-weight: 800; color: var(--green-dark); white-space: nowrap; }
+    .fixed-left { display: flex; align-items: center; gap: 8px; }
+    .total-line {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 14px; color: var(--muted);
+    }
+    .total-line strong { color: var(--ink); font-size: 18px; }
+
+    /* Pairing / share box */
+    .pair-box {
+      background: linear-gradient(180deg, #f7fbf9, #f3f8f5);
+      border: 1px solid #dbe9e2;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .pair-status {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .pair-status .dot { width: 10px; height: 10px; border-radius: 50%; background: #d4a24a; flex-shrink: 0; }
+    .pair-status .dot.connected { background: #4caf7a; box-shadow: 0 0 0 3px rgba(76,175,122,0.12); }
+    .pair-code {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #fff;
+      border: 1px solid #d7e5dd;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--green-dark);
+      text-align: center;
+      letter-spacing: 2px;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+    .pair-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .share-link-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .share-link-box .link-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 700; }
+    .share-link-row { display: flex; gap: 8px; }
+    .share-link-row input {
+      flex: 1; min-width: 0;
+      padding: 10px 12px; font-size: 13px; min-height: 42px;
+      direction: ltr; text-align: left;
+      background: #f8faf9;
+    }
+    .share-link-row .btn { padding: 10px 14px; white-space: nowrap; }
+
+    /* Tips */
+    .tips-list { display: grid; gap: 10px; }
+    .tip {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 14px;
+      background: #fafcfb;
+      border: 1px solid #ebefed;
+      border-radius: 14px;
+    }
+    .tip-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--green-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .tip-icon.sand { background: var(--sand); }
+    .tip h4 { margin: 0 0 3px; font-size: 14px; font-weight: 800; }
+    .tip p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.75; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255,255,255,0.96);
+      border-top: 1px solid #e6ece8;
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+    }
+    .bottom-nav-inner {
+      width: 100%; max-width: 860px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px 10px;
+      gap: 6px;
+    }
+    .nav-btn {
+      border: none; background: transparent;
+      font-family: inherit;
+      color: #7a8a82;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      border-radius: 14px;
+      padding: 8px 4px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nav-btn .ni { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--green-dark); background: var(--green-soft); }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      left: 20px;
+      bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));
+      width: 58px; height: 58px;
+      border-radius: 18px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 30px;
+      line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 24px rgba(47,125,92,0.35);
+      cursor: pointer;
+      z-index: 40;
+      font-family: inherit;
+    }
+    .fab:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .fab:active { transform: translateY(0); }
+
+    /* Modal / sheet */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(31,45,38,0.32);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+      padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      width: 100%; max-width: 680px;
+      background: #fff;
+      border-radius: 24px 24px 16px 16px;
+      padding: 10px 18px 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      animation: sheetUp 0.2s ease-out;
+    }
+    @keyframes sheetUp { from { transform: translateY(24px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+    .modal-handle { width: 42px; height: 5px; background: #dbe5df; border-radius: 10px; margin: 6px auto 14px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .modal-head h3 { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); }
+    .close-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line);
+      background: #fff; color: var(--muted); font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-family: inherit;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      background: #2f3f36; color: #fff;
+      padding: 12px 20px; border-radius: 12px;
+      font-family: inherit; font-size: 14px; font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+      opacity: 0; pointer-events: none; transition: all 0.22s; z-index: 120;
+      max-width: calc(100vw - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Small helpers */
+    .row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .spacer { height: 6px; }
+    .divider { height: 1px; background: var(--line); margin: 16px 0; }
+
+    @media (max-width: 680px) {
+      .hero { padding: 24px 16px 74px; border-radius: 0 0 24px 24px; }
+      .brand h1 { font-size: 22px; }
+      .hero-total .amount { font-size: 36px; }
+      .content { padding: 0 12px; }
+      .stats-row { gap: 8px; }
+      .mini-stat { padding: 12px 8px; }
+      .mini-stat .v { font-size: 18px; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .pair-actions { grid-template-columns: 1fr; }
+      .filter-row { flex-direction: column; }
+      .filter-row .field { width: 100%; }
+      .fab { left: 16px; bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 420px) {
+      .people-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr; }
+      .mini-stat { text-align: right; display: flex; align-items: center; justify-content: space-between; }
+      .mini-stat .k { margin-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="brand-icon">&#x1F4B0;</div>
+          <div>
+            <h1>مصاريف البيت</h1>
+            <p>نظّموا مصاريفكم سوا بسهولة</p>
+          </div>
+        </div>
+        <div class="sync-badge" id="syncBadge">
+          <span class="sync-dot offline" id="syncDot"></span>
+          <span id="syncText">وضع محلي</span>
+        </div>
+      </div>
+      <div class="hero-total">
+        <div class="label">صرف هذا الشهر</div>
+        <div class="amount"><span id="heroMonth">0</span> <small>ج.م</small></div>
+        <div class="meta" id="heroMeta">—</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- HOME VIEW -->
+      <section class="view active" id="view-home">
+        <div class="card">
+          <div class="stats-row">
+            <div class="mini-stat green">
+              <div class="k">إجمالي المسجل</div>
+              <div class="v"><span id="statTotal">0</span> <small>ج.م</small></div>
+            </div>
+            <div class="mini-stat">
+              <div class="k">الأساسيات الشهرية</div>
+              <div class="v"><span id="statFixed">0</span> <small>ج.م</small></div>
+            </div>
+            <div class="mini-stat">
+              <div class="k">بعد الأساسيات</div>
+              <div class="v"><span id="statRemaining">0</span> <small>ج.م</small></div>
+            </div>
+          </div>
+
+          <div class="people-grid">
+            <div class="person-card">
+              <div class="person-top">
+                <div class="avatar p1" id="avatarP1">1</div>
+                <div style="min-width:0;">
+                  <div class="person-name" id="nameP1Label">الزوج/الشريك 1</div>
+                  <div class="person-sub" id="subP1">صرف هذا الشهر</div>
+                </div>
+              </div>
+              <div class="person-amt"><span id="statP1">0</span> <small>ج.م</small></div>
+            </div>
+            <div class="person-card">
+              <div class="person-top">
+                <div class="avatar p2" id="avatarP2">2</div>
+                <div style="min-width:0;">
+                  <div class="person-name" id="nameP2Label">الزوج/الشريك 2</div>
+                  <div class="person-sub" id="subP2">صرف هذا الشهر</div>
+                </div>
+              </div>
+              <div class="person-amt"><span id="statP2">0</span> <small>ج.م</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h2><span class="icon">&#x1F9FE;</span> آخر المصاريف</h2>
+            <button class="btn btn-soft btn-sm" id="goAllBtn">عرض الكل</button>
+          </div>
+          <ul class="expense-list" id="recentList"></ul>
+          <div class="empty" id="recentEmpty" style="display:none;">لسه مفيش مصاريف. اضغط زر (+) عشان تسجل أول مصروف.</div>
+        </div>
+      </section>
+
+      <!-- ALL EXPENSES VIEW -->
+      <section class="view" id="view-all">
+        <div class="card">
+          <div class="section-title">
+            <h2><span class="icon">&#x1F4CB;</span> كل المصاريف</h2>
+          </div>
+          <div class="filter-row">
+            <div class="field">
+              <label for="filterMonth">الشهر</label>
+              <input type="month" id="filterMonth" />
+            </div>
+            <div class="field">
+              <label for="filterPerson">الشخص</label>
+              <select id="filterPerson">
+                <option value="all">الكل</option>
+                <option value="p1" id="filterPersonP1">الشخص الأول</option>
+                <option value="p2" id="filterPersonP2">الشخص الثاني</option>
+                <option value="shared">مشترك</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterCategory">التصنيف</label>
+              <select id="filterCategory">
+                <option value="all">كل التصنيفات</option>
+                <option value="food">أكل وشرب</option>
+                <option value="home">البيت والمنزل</option>
+                <option value="bills">فواتير وكهرباء/مياه</option>
+                <option value="transport">مواصلات</option>
+                <option value="health">صحة وعلاج</option>
+                <option value="education">دروس وتعليم</option>
+                <option value="other">أخرى</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin:-4px 0 14px;">
+            <button class="btn btn-outline btn-sm" id="clearFilterBtn">مسح الفلاتر</button>
+          </div>
+
+          <ul class="expense-list" id="allList"></ul>
+          <div class="empty" id="allEmpty" style="display:none;">لا توجد مصاريف مطابقة.</div>
+
+          <div class="total-line">
+            <span>إجمالي المعروض</span>
+            <span><strong id="filteredTotal">0</strong> ج.م <span class="muted" id="filteredCount" style="font-size:12px;"></span></span>
+          </div>
+        </div>
+      </section>
+      <!-- PLANNING / FIXED VIEW -->
+      <section class="view" id="view-plan">
+        <div class="card">
+          <div class="section-title">
+            <h2><span class="icon">&#x1F4CC;</span> الأساسيات الشهرية</h2>
+          </div>
+          <p class="muted" style="margin:-4px 0 14px; font-size:13px;">دي الالتزامات الثابتة اللي بتتكرر كل شهر (دروس، إيجار، فواتير...). خلّوها دايمًا في الحسبان.</p>
+          <ul class="fixed-list" id="fixedList"></ul>
+          <div class="total-line">
+            <span>إجمالي الأساسيات</span>
+            <span><strong id="fixedTotal">0</strong> ج.م</span>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" id="applyFixedBtn" style="width:100%;">تسجيل أساسيات هذا الشهر كمصاريف</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h2><span class="icon">&#x2795;</span> إضافة التزام شهري</h2>
+          </div>
+          <form id="fixedForm">
+            <div class="form-group">
+              <label for="fixedName">اسم الالتزام</label>
+              <input type="text" id="fixedName" placeholder="مثال: دروس الأولاد" required />
+            </div>
+            <div class="form-group">
+              <label for="fixedAmount">المبلغ الشهري (ج.م)</label>
+              <input type="number" id="fixedAmount" min="0" step="0.5" placeholder="مثال: 800" required />
+            </div>
+            <button type="submit" class="btn btn-soft btn-block">حفظ الالتزام</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h2><span class="icon">&#x1F4A1;</span> نصايح للحفاظ على المال</h2>
+          </div>
+          <div class="tips-list">
+            <div class="tip">
+              <div class="tip-icon">&#x1F4DD;</div>
+              <div>
+                <h4>سجّل أول بأول</h4>
+                <p>أي مصروف صغير سجّله وقتها. المصاريف الصغيرة بتتجمع وتعمل فرق كبير في آخر الشهر.</p>
+              </div>
+            </div>
+            <div class="tip">
+              <div class="tip-icon sand">&#x1F4CC;</div>
+              <div>
+                <h4>الأساسيات الأول</h4>
+                <p>خصصوا فلوس الدروس والفواتير والأكل الأساسي أول ما الشهر يبدأ، قبل أي صرف ترفيهي.</p>
+              </div>
+            </div>
+            <div class="tip">
+              <div class="tip-icon">&#x1F6D2;</div>
+              <div>
+                <h4>فرّق بين الاحتياج والرغبة</h4>
+                <p>قبل الشراء اسأل نفسك: "ده ضروري دلوقتي؟" التأجيل يومين بيساعدك تاخد قرار أهدى.</p>
+              </div>
+            </div>
+            <div class="tip">
+              <div class="tip-icon sand">&#x1F4B5;</div>
+              <div>
+                <h4>ميزانية أسبوعية</h4>
+                <p>بعد الأساسيات، اقسموا الباقي على أسابيع. الالتزام بحد أسبوعي بيمنع الصرف الزيادة.</p>
+              </div>
+            </div>
+            <div class="tip">
+              <div class="tip-icon">&#x1F3E6;</div>
+              <div>
+                <h4>ادخار ولو بسيط</h4>
+                <p>حاولوا تسيبوا نسبة ثابتة (حتى 5% أو 10%) أول ما يصلكم أي مبلغ. الاستمرار أهم من الكمية.</p>
+              </div>
+            </div>
+            <div class="tip">
+              <div class="tip-icon sand">&#x1F91D;</div>
+              <div>
+                <h4>اتفقوا سوا</h4>
+                <p>لما الزوج والزوجة يسجلوا كل مصروف، الصورة بتبقى واضحة والقرارات المالية بتبقى أسهل.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- SETTINGS / PAIRING VIEW -->
+      <section class="view" id="view-settings">
+        <div class="card">
+          <div class="section-title">
+            <h2><span class="icon">&#x1F46B;</span> أسماء الزوجين</h2>
+          </div>
+          <p class="muted" style="margin:-4px 0 14px; font-size:13px;">اكتبوا أسماءكم عشان تظهر في التسجيل والإحصائيات.</p>
+          <div class="form-group">
+            <label for="person1Name">اسم الشخص الأول</label>
+            <input type="text" id="person1Name" placeholder="مثال: أحمد" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="person2Name">اسم الشخص الثاني</label>
+            <input type="text" id="person2Name" placeholder="مثال: سارة" />
+          </div>
+          <p class="hint">الأسماء بتتحفظ تلقائياً.</p>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h2><span class="icon">&#x1F517;</span> ربط الموبايلين بكود مشترك</h2>
+          </div>
+          <div class="pair-box">
+            <div class="pair-status">
+              <span class="dot" id="pairDot"></span>
+              <div>
+                <div style="font-weight:800; font-size:14px;" id="pairStatusTitle">غير مربوط</div>
+                <div class="muted" style="font-size:12px;" id="pairStatusDesc">البيانات محفوظة على هذا الجهاز فقط.</div>
+              </div>
+            </div>
+
+            <p class="muted" style="margin:0 0 12px; font-size:13px; line-height:1.9;">
+              اختاروا كود سري بينكم (مثال: <strong>ahmed-sara-2026</strong>) واكتبوا <strong>نفس الكود</strong> على موبايلي الزوج والزوجة، ثم اضغطوا "اتصال". بعدها أي مصروف يتسجل من أي موبايل هيظهر عند التاني.
+            </p>
+
+            <div class="form-group" style="margin-bottom:10px;">
+              <label for="pairCodeInput">الكود المشترك</label>
+              <input type="text" id="pairCodeInput" placeholder="اكتبوا كود متفق عليه بينكم" dir="ltr" style="text-align:left; font-weight:700; letter-spacing:0.5px;" />
+            </div>
+            <button class="btn btn-primary btn-block" id="connectCodeBtn">اتصال بالكود</button>
+
+            <div id="connectedArea" style="display:none; margin-top:14px;">
+              <div class="share-link-box" style="margin-top:0;">
+                <div class="link-label">الكود المتصل به حالياً</div>
+                <div class="pair-code" id="pairCodeText">—</div>
+              </div>
+              <div class="row-actions" style="margin-top:12px;">
+                <button class="btn btn-outline btn-sm" id="syncNowBtn">مزامنة الآن</button>
+                <button class="btn btn-danger-soft btn-sm" id="disconnectBtn">فصل الربط</button>
+              </div>
+              <p class="hint" id="lastSyncNote">آخر مزامنة: —</p>
+            </div>
+          </div>
+          <p class="hint">المزامنة تحتاج إنترنت على الموبايلين. لو النت فصل، المصاريف هتتحفظ على الجهاز وتتبعت تلقائياً لما النت يرجع. اختاروا كود صعب التخمين عشان يفضل خاص بكم.</p>
+        </div>
+
+                <div class="card">
+          <div class="section-title">
+            <h2><span class="icon">&#x1F4F2;</span> تثبيت كتطبيق على الموبايل</h2>
+          </div>
+          <p class="muted" style="margin:0 0 10px; font-size:13px; line-height:1.9;">
+            <strong>أندرويد (Chrome):</strong> افتح التطبيق ثم من القائمة ⋮ اختر "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق".<br>
+            <strong>آيفون (Safari):</strong> افتح التطبيق ثم زر المشاركة ثم "Add to Home Screen".<br>
+            بعد التثبيت هيفتح كتطبيق كامل على الموبايل.
+          </p>
+          <p class="muted" style="margin:0; font-size:13px; line-height:1.9;">
+            <strong>لو عايز APK أندرويد:</strong> لازم رفع هذه الملفات على رابط أولاً ثم تحويلها بـ PWABuilder (لأنه لا يوجد Android SDK مثبت على هذا الجهاز حالياً). افتح ملف <span style="font-weight:700;">QR-مشاركة.html</span> الموجود مع التطبيق لعمل QR والرابط وخطوات تحويل APK.
+          </p>
+        </div>
+
+      </section>
+    </main>
+  </div>
+  <!-- Add Expense Modal -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="إضافة مصروف">
+      <div class="modal-handle"></div>
+      <div class="modal-head">
+        <h3>تسجيل مصروف</h3>
+        <button class="close-btn" id="closeModalBtn" aria-label="إغلاق">&times;</button>
+      </div>
+      <form id="expenseForm">
+        <div class="form-group">
+          <label for="amount">المبلغ (ج.م)</label>
+          <input type="number" id="amount" min="0" step="0.5" placeholder="مثال: 150" required inputmode="decimal" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="person">مين اللي صرف؟</label>
+            <select id="person">
+              <option value="p1" id="personOption1">الشخص الأول</option>
+              <option value="p2" id="personOption2">الشخص الثاني</option>
+              <option value="shared">مشترك (البيت)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="category">التصنيف</label>
+            <select id="category">
+              <option value="food">أكل وشرب</option>
+              <option value="home">البيت والمنزل</option>
+              <option value="bills">فواتير وكهرباء/مياه</option>
+              <option value="transport">مواصلات</option>
+              <option value="health">صحة وعلاج</option>
+              <option value="education">دروس وتعليم</option>
+              <option value="other">أخرى</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="date">التاريخ</label>
+            <input type="date" id="date" required />
+          </div>
+          <div class="form-group">
+            <label for="note">ملاحظة (اختياري)</label>
+            <input type="text" id="note" placeholder="مثال: خضار / دواء" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">حفظ المصروف</button>
+      </form>
+    </div>
+  </div>
+
+  <button class="fab" id="fabAdd" aria-label="إضافة مصروف">+</button>
+
+  <nav class="bottom-nav" aria-label="التنقل">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-view="home">
+        <span class="ni">&#x1F3E0;</span>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-btn" data-view="all">
+        <span class="ni">&#x1F4CB;</span>
+        <span>المصاريف</span>
+      </button>
+      <button class="nav-btn" data-view="plan">
+        <span class="ni">&#x1F4CC;</span>
+        <span>الأساسيات</span>
+      </button>
+      <button class="nav-btn" data-view="settings">
+        <span class="ni">&#x2699;&#xFE0F;</span>
+        <span>الإعدادات</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+  <script>
+    // =========================================================
+    // Masareef - Household expense tracker (couple-friendly)
+    // Local-first + optional shared sync via restful-api.dev
+    // =========================================================
+
+    const STORAGE_EXPENSES = 'masareef_expenses_v1';
+    const STORAGE_FIXED = 'masareef_fixed_v1';
+    const STORAGE_PEOPLE = 'masareef_people_v1';
+    const STORAGE_SPACE = 'masareef_space_v1'; // { code: string }
+    const STORAGE_PENDING = 'masareef_pending_v1'; // { dirty: boolean }
+    const REMOTE_PREFIX = 'masareef_v2_';
+    const API_BASE = 'https://textdb.dev/api/data/';
+
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        return JSON.parse(raw);
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function save(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+    function nowTs() { return Date.now(); }
+
+    // ---------------- State ----------------
+    let expenses = load(STORAGE_EXPENSES, null);
+    let fixedItems = load(STORAGE_FIXED, null);
+    let people = load(STORAGE_PEOPLE, null);
+    let space = load(STORAGE_SPACE, null); // {id}
+    let pending = load(STORAGE_PENDING, { dirty: false });
+
+    // Detect first-time join via shared link (avoid seeding sample data)
+    let joiningFresh = false;
+    try {
+      const _u = new URL(window.location.href);
+      const _s = _u.searchParams.get('space');
+      joiningFresh = !!(_s && _s.trim() && !space && !Array.isArray(expenses) && !Array.isArray(fixedItems));
+    } catch (e) { joiningFresh = false; }
+
+    // Defaults
+    if (!people || typeof people !== 'object') {
+      people = { p1: 'الزوج/الشريك 1', p2: 'الزوج/الشريك 2', updatedAt: nowTs() };
+      save(STORAGE_PEOPLE, people);
+    } else {
+      people.p1 = (people.p1 && String(people.p1).trim()) ? String(people.p1).trim() : 'الزوج/الشريك 1';
+      people.p2 = (people.p2 && String(people.p2).trim()) ? String(people.p2).trim() : 'الزوج/الشريك 2';
+      if (!people.updatedAt) people.updatedAt = nowTs();
+    }
+
+    if (!Array.isArray(fixedItems)) {
+      if (joiningFresh) {
+        fixedItems = [];
+      } else {
+        fixedItems = [
+          { id: uid(), name: 'دروس الأولاد', amount: 800 },
+          { id: uid(), name: 'فواتير (كهرباء/مياه/غاز)', amount: 600 },
+          { id: uid(), name: 'إنترنت/موبايل', amount: 250 }
+        ];
+      }
+      save(STORAGE_FIXED, fixedItems);
+    }
+
+    if (!Array.isArray(expenses)) {
+      if (joiningFresh) {
+        expenses = [];
+      } else {
+        const today = new Date();
+        const y = today.getFullYear();
+        const m = String(today.getMonth() + 1).padStart(2, '0');
+        expenses = [
+          { id: uid(), amount: 250, category: 'food', date: `${y}-${m}-02`, note: 'خضار وفاكهة', person: 'shared', createdAt: nowTs() },
+          { id: uid(), amount: 120, category: 'transport', date: `${y}-${m}-03`, note: 'مواصلات الأسبوع', person: 'p1', createdAt: nowTs() }
+        ];
+      }
+      save(STORAGE_EXPENSES, expenses);
+    }
+
+    // Normalize / migrate
+    let migrated = false;
+    expenses = (Array.isArray(expenses) ? expenses : []).map(e => {
+      if (!e || typeof e !== 'object') return null;
+      const ne = { ...e };
+      if (!ne.id) { ne.id = uid(); migrated = true; }
+      if (!ne.person || !['p1','p2','shared'].includes(ne.person)) { ne.person = 'shared'; migrated = true; }
+      if (!ne.category) { ne.category = 'other'; migrated = true; }
+      if (!ne.date) { ne.date = todayISO(); migrated = true; }
+      if (typeof ne.amount !== 'number') { ne.amount = Number(ne.amount) || 0; migrated = true; }
+      if (!ne.createdAt) { ne.createdAt = nowTs(); migrated = true; }
+      if (typeof ne.deleted !== 'boolean') { ne.deleted = false; }
+      return ne;
+    }).filter(Boolean);
+    fixedItems = (Array.isArray(fixedItems) ? fixedItems : []).map(f => {
+      if (!f || typeof f !== 'object') return null;
+      return { id: f.id || uid(), name: String(f.name || '').trim(), amount: Number(f.amount) || 0 };
+    }).filter(f => f && f.name);
+    if (migrated) save(STORAGE_EXPENSES, expenses);
+
+    // ---------------- Helpers ----------------
+    const categoryLabels = {
+      food: 'أكل وشرب',
+      home: 'البيت والمنزل',
+      bills: 'فواتير وكهرباء/مياه',
+      transport: 'مواصلات',
+      health: 'صحة وعلاج',
+      education: 'دروس وتعليم',
+      other: 'أخرى'
+    };
+    const categoryIcons = {
+      food: '🍎',
+      home: '🏠',
+      bills: '💡',
+      transport: '🚗',
+      health: '🩺',
+      education: '📚',
+      other: '🧾'
+    };
+
+    function personLabel(person) {
+      if (person === 'p1') return people.p1 || 'الشخص الأول';
+      if (person === 'p2') return people.p2 || 'الشخص الثاني';
+      return 'مشترك';
+    }
+    function formatMoney(n) {
+      const num = Number(n) || 0;
+      if (Math.abs(num - Math.round(num)) < 0.001) return Math.round(num).toLocaleString('en-US');
+      return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function currentMonthValue() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+    function monthOf(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return '';
+      return dateStr.slice(0, 7);
+    }
+    function formatDateAr(dateStr) {
+      if (!dateStr) return '—';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const [y, m, d] = parts;
+      return `${d}/${m}/${y}`;
+    }
+    function monthLabel(monthValue) {
+      if (!monthValue) return '';
+      const [y, m] = monthValue.split('-').map(Number);
+      const names = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      const name = names[(m - 1)] || monthValue;
+      return name + ' ' + y;
+    }
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function visibleExpenses() {
+      return expenses.filter(e => !e.deleted);
+    }
+    // ---------------- Rendering ----------------
+    function syncPeopleUI() {
+      const p1 = people.p1 || 'الشخص الأول';
+      const p2 = people.p2 || 'الشخص الثاني';
+      const p1Input = document.getElementById('person1Name');
+      const p2Input = document.getElementById('person2Name');
+      if (p1Input && document.activeElement !== p1Input) p1Input.value = (people.p1 === 'الزوج/الشريك 1' ? '' : people.p1);
+      if (p2Input && document.activeElement !== p2Input) p2Input.value = (people.p2 === 'الزوج/الشريك 2' ? '' : people.p2);
+      document.getElementById('personOption1').textContent = p1;
+      document.getElementById('personOption2').textContent = p2;
+      document.getElementById('filterPersonP1').textContent = p1;
+      document.getElementById('filterPersonP2').textContent = p2;
+      document.getElementById('nameP1Label').textContent = p1;
+      document.getElementById('nameP2Label').textContent = p2;
+      document.getElementById('avatarP1').textContent = (p1.trim().charAt(0) || '1');
+      document.getElementById('avatarP2').textContent = (p2.trim().charAt(0) || '2');
+    }
+
+    function getFilteredExpenses() {
+      const month = document.getElementById('filterMonth').value;
+      const cat = document.getElementById('filterCategory').value;
+      const person = document.getElementById('filterPerson').value;
+      return visibleExpenses()
+        .filter(e => {
+          if (month && monthOf(e.date) !== month) return false;
+          if (cat && cat !== 'all' && e.category !== cat) return false;
+          if (person && person !== 'all' && e.person !== person) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          if (a.date === b.date) return (b.createdAt || 0) - (a.createdAt || 0);
+          return (b.date || '').localeCompare(a.date || '');
+        });
+    }
+
+    function renderSummary() {
+      const month = currentMonthValue();
+      const monthExpenses = visibleExpenses().filter(e => monthOf(e.date) === month);
+      const monthTotal = monthExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const total = visibleExpenses().reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const fixedTotal = fixedItems.reduce((s, f) => s + (Number(f.amount) || 0), 0);
+      const extra = monthTotal - fixedTotal;
+      const sharedTotal = monthExpenses.filter(e => e.person === 'shared' || !e.person).reduce((s,e)=>s+(Number(e.amount)||0),0);
+      const p1Total = monthExpenses.filter(e => e.person === 'p1').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const p2Total = monthExpenses.filter(e => e.person === 'p2').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      document.getElementById('heroMonth').textContent = formatMoney(monthTotal);
+      document.getElementById('heroMeta').textContent = monthLabel(month) + ' • ' + monthExpenses.length + ' عملية' + (sharedTotal > 0 ? ' • مشترك: ' + formatMoney(sharedTotal) + ' ج.م' : '');
+      document.getElementById('statTotal').textContent = formatMoney(total);
+      document.getElementById('statFixed').textContent = formatMoney(fixedTotal);
+      document.getElementById('statRemaining').textContent = formatMoney(extra <= 0 ? 0 : extra);
+      document.getElementById('statP1').textContent = formatMoney(p1Total);
+      document.getElementById('statP2').textContent = formatMoney(p2Total);
+
+      const subText = sharedTotal > 0 ? ('صرف شخصي (المشترك: ' + formatMoney(sharedTotal) + ' ج.م)') : 'صرف هذا الشهر';
+      document.getElementById('subP1').textContent = subText;
+      document.getElementById('subP2').textContent = subText;
+    }
+
+    function expenseItemHTML(e, showDelete) {
+      const catLabel = categoryLabels[e.category] || 'أخرى';
+      const icon = categoryIcons[e.category] || '🧾';
+      const p = e.person || 'shared';
+      const pLabel = personLabel(p);
+      const personPill = p === 'shared'
+        ? '<span class="pill">مشترك</span>'
+        : '<span class="pill ' + (p === 'p1' ? 'p1' : 'p2') + '">' + escapeHtml(pLabel) + '</span>';
+      const note = e.note ? escapeHtml(e.note) : 'بدون ملاحظة';
+      return `
+        <li class="expense-item">
+          <div class="expense-icon">${icon}</div>
+          <div class="expense-body">
+            <div class="expense-top">
+              <span class="expense-name">${escapeHtml(catLabel)}</span>
+              ${personPill}
+            </div>
+            <div class="expense-meta">${formatDateAr(e.date)} • ${note}</div>
+          </div>
+          <div class="expense-amt">
+            <div class="num">${formatMoney(e.amount)} <span class="cur">ج.م</span></div>
+          </div>
+          ${showDelete ? `<button class="del-btn" data-del-expense="${e.id}" aria-label="حذف" title="حذف">×</button>` : ''}
+        </li>
+      `;
+    }
+
+    function renderRecent() {
+      const list = document.getElementById('recentList');
+      const empty = document.getElementById('recentEmpty');
+      const rows = visibleExpenses().sort((a,b) => {
+        if (a.date === b.date) return (b.createdAt||0)-(a.createdAt||0);
+        return (b.date||'').localeCompare(a.date||'');
+      }).slice(0, 6);
+      if (rows.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+      } else {
+        empty.style.display = 'none';
+        list.innerHTML = rows.map(e => expenseItemHTML(e, false)).join('');
+      }
+    }
+
+    function renderExpenses() {
+      const rows = getFilteredExpenses();
+      const list = document.getElementById('allList');
+      const empty = document.getElementById('allEmpty');
+      if (rows.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        empty.textContent = visibleExpenses().length === 0 ? 'لسه مفيش مصاريف. اضغط زر (+) عشان تسجل أول مصروف.' : 'لا توجد مصاريف مطابقة للفلاتر.';
+      } else {
+        empty.style.display = 'none';
+        list.innerHTML = rows.map(e => expenseItemHTML(e, true)).join('');
+      }
+      const total = rows.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      document.getElementById('filteredTotal').textContent = formatMoney(total);
+      document.getElementById('filteredCount').textContent = '(' + rows.length + ' عملية)';
+    }
+
+    function renderFixed() {
+      const list = document.getElementById('fixedList');
+      if (fixedItems.length === 0) {
+        list.innerHTML = '<li class="empty">لا توجد أساسيات شهرية بعد. أضف الالتزامات الثابتة مثل الدروس والفواتير.</li>';
+      } else {
+        list.innerHTML = fixedItems.map(item => `
+          <li class="fixed-item">
+            <div>
+              <div class="fixed-name">${escapeHtml(item.name)}</div>
+              <div class="fixed-meta">يتكرر كل شهر</div>
+            </div>
+            <div class="fixed-left">
+              <div class="fixed-amt">${formatMoney(item.amount)} ج.م</div>
+              <button class="del-btn" data-del-fixed="${item.id}" aria-label="حذف">×</button>
+            </div>
+          </li>
+        `).join('');
+      }
+      const total = fixedItems.reduce((s, f) => s + (Number(f.amount) || 0), 0);
+      document.getElementById('fixedTotal').textContent = formatMoney(total);
+    }
+
+    function renderAll() {
+      syncPeopleUI();
+      renderSummary();
+      renderRecent();
+      renderExpenses();
+      renderFixed();
+      renderPairUI();
+    }
+    // ---------------- Pairing / Sync ----------------
+    function getSpaceId() {
+      return space && space.code ? String(space.code) : '';
+    }
+    function setSpaceId(code) {
+      space = code ? { code: String(code) } : null;
+      if (space) save(STORAGE_SPACE, space); else localStorage.removeItem(STORAGE_SPACE);
+    }
+    function setPendingDirty(v) {
+      pending = { dirty: !!v, lastTry: nowTs() };
+      save(STORAGE_PENDING, pending);
+    }
+
+    function normalizeCode(input) {
+      return String(input || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\p{L}\p{N}_-]/gu, '');
+    }
+
+    function remoteKeyForCode(code) {
+      return REMOTE_PREFIX + encodeURIComponent(code);
+    }
+
+    function updateSyncBadge(state, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      dot.className = 'sync-dot ' + (state || 'offline');
+      label.textContent = text;
+    }
+
+    function renderPairUI() {
+      const code = getSpaceId();
+      const connected = !!code;
+      document.getElementById('pairDot').className = 'dot' + (connected ? ' connected' : '');
+      document.getElementById('pairStatusTitle').textContent = connected ? 'مربوط بالكود المشترك' : 'غير مربوط';
+      document.getElementById('pairStatusDesc').textContent = connected
+        ? 'الموبايلين اللي كتبوا نفس الكود هيشوفوا نفس المصاريف.'
+        : 'البيانات محفوظة على هذا الجهاز فقط.';
+      document.getElementById('connectedArea').style.display = connected ? 'block' : 'none';
+      const codeInput = document.getElementById('pairCodeInput');
+      if (codeInput && document.activeElement !== codeInput) codeInput.value = code || '';
+      if (connected) {
+        document.getElementById('pairCodeText').textContent = code;
+        updateSyncBadge(pending && pending.dirty ? 'offline' : 'ok', pending && pending.dirty ? 'بانتظار المزامنة' : 'متصل بالمزامنة');
+      } else {
+        updateSyncBadge('offline', 'وضع محلي');
+      }
+    }
+
+    async function apiGetSpace(code) {
+      const res = await fetch(API_BASE + remoteKeyForCode(code), { method: 'GET' });
+      if (!res.ok) throw new Error('get failed ' + res.status);
+      const text = await res.text();
+      if (!text || !text.trim()) return null;
+      try {
+        const data = JSON.parse(text);
+        // textdb may return empty structures
+        if (!data || (Array.isArray(data) && data.length === 0)) return null;
+        if (typeof data === 'object' && !data.expenses && !data.fixed && !data.people && !data.version) return null;
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function apiPutSpace(code, payload) {
+      const res = await fetch(API_BASE + remoteKeyForCode(code), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('put failed ' + res.status);
+      return true;
+    }
+
+    function makePayload() {
+      return {
+        version: 1,
+        updatedAt: nowTs(),
+        people: { p1: people.p1, p2: people.p2, updatedAt: Number(people.updatedAt) || nowTs() },
+        fixed: fixedItems,
+        expenses: expenses
+      };
+    }
+
+    function mergeData(remote) {
+      const r = remote && typeof remote === 'object' ? remote : {};
+      const rExpenses = Array.isArray(r.expenses) ? r.expenses : [];
+      const rFixed = Array.isArray(r.fixed) ? r.fixed : [];
+      const rPeople = (r.people && typeof r.people === 'object') ? r.people : null;
+
+      const map = new Map();
+      function upsertExpense(e) {
+        if (!e || typeof e !== 'object' || !e.id) return;
+        const existing = map.get(e.id);
+        const eTs = Number(e.updatedAt || e.createdAt || 0);
+        if (!existing) { map.set(e.id, { ...e }); return; }
+        const exTs = Number(existing.updatedAt || existing.createdAt || 0);
+        if (eTs >= exTs) {
+          map.set(e.id, { ...existing, ...e });
+        }
+      }
+      expenses.forEach(e => upsertExpense(e));
+      rExpenses.forEach(e => upsertExpense(e));
+      expenses = Array.from(map.values());
+
+      const fMap = new Map();
+      fixedItems.forEach(f => { if (f && f.id) fMap.set(f.id, { ...f }); });
+      rFixed.forEach(f => {
+        if (!f || !f.id) return;
+        fMap.set(f.id, { ...fMap.get(f.id), ...f, id: f.id });
+      });
+      const seenNames = new Set();
+      fixedItems = Array.from(fMap.values()).filter(f => {
+        const name = String(f.name || '').trim();
+        if (!name) return false;
+        const key = name.toLowerCase();
+        if (seenNames.has(key)) return false;
+        seenNames.add(key);
+        f.amount = Number(f.amount) || 0;
+        f.name = name;
+        return true;
+      });
+
+      if (rPeople) {
+        const rp1 = (rPeople.p1 && String(rPeople.p1).trim()) ? String(rPeople.p1).trim() : '';
+        const rp2 = (rPeople.p2 && String(rPeople.p2).trim()) ? String(rPeople.p2).trim() : '';
+        const rTs = Number(rPeople.updatedAt || 0);
+        const lTs = Number(people.updatedAt || 0);
+        if (rTs >= lTs) {
+          if (rp1) people.p1 = rp1;
+          if (rp2) people.p2 = rp2;
+          people.updatedAt = Math.max(rTs, lTs, nowTs());
+        }
+      }
+
+      save(STORAGE_EXPENSES, expenses);
+      save(STORAGE_FIXED, fixedItems);
+      save(STORAGE_PEOPLE, people);
+    }
+
+    let syncing = false;
+    async function syncNow(showMsg) {
+      const code = getSpaceId();
+      if (!code) return;
+      if (syncing) return;
+      syncing = true;
+      updateSyncBadge('ok', 'جاري المزامنة...');
+      try {
+        const remoteData = await apiGetSpace(code);
+        if (remoteData) {
+          mergeData(remoteData);
+        }
+        await apiPutSpace(code, makePayload());
+        setPendingDirty(false);
+        const t = new Date();
+        const hh = String(t.getHours()).padStart(2,'0');
+        const mm = String(t.getMinutes()).padStart(2,'0');
+        document.getElementById('lastSyncNote').textContent = 'آخر مزامنة: اليوم ' + hh + ':' + mm;
+        updateSyncBadge('ok', 'متصل بالمزامنة');
+        renderAll();
+        if (showMsg) showToast('تمت المزامنة.');
+      } catch (e) {
+        updateSyncBadge('offline', 'تعذر الاتصال');
+        const note = document.getElementById('lastSyncNote');
+        if (note) note.textContent = 'تعذرت المزامنة. سيتم المحاولة تلقائياً عند توفر الإنترنت.';
+        if (showMsg) showToast('تعذر الاتصال. تأكد من الإنترنت.');
+      } finally {
+        syncing = false;
+      }
+    }
+
+    async function connectWithCode() {
+      const input = document.getElementById('pairCodeInput');
+      const raw = input ? input.value : '';
+      const code = normalizeCode(raw);
+      if (!code || code.length < 4) {
+        showToast('اكتب كود أطول (4 حروف/أرقام على الأقل).');
+        return;
+      }
+      const btn = document.getElementById('connectCodeBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الاتصال...';
+      try {
+        setSpaceId(code);
+        // pull remote if exists, merge, then push
+        const remoteData = await apiGetSpace(code);
+        if (remoteData) {
+          mergeData(remoteData);
+        }
+        await apiPutSpace(code, makePayload());
+        setPendingDirty(false);
+        renderAll();
+        const t = new Date();
+        const hh = String(t.getHours()).padStart(2,'0');
+        const mm = String(t.getMinutes()).padStart(2,'0');
+        document.getElementById('lastSyncNote').textContent = 'آخر مزامنة: اليوم ' + hh + ':' + mm;
+        updateSyncBadge('ok', 'متصل بالمزامنة');
+        showToast('تم الربط بالكود. اكتب نفس الكود على الموبايل التاني.');
+      } catch (e) {
+        // Keep code saved so it can retry later, but inform user
+        setSpaceId(code);
+        setPendingDirty(true);
+        renderPairUI();
+        showToast('تم حفظ الكود، لكن تعذر الاتصال الآن. جرّب مرة أخرى عندما يكون الإنترنت متاحاً.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'اتصال بالكود';
+      }
+    }
+
+    function disconnectSpace() {
+      if (!getSpaceId()) return;
+      if (!confirm('فصل الربط سيجعل هذا الجهاز يعمل بشكل محلي فقط. البيانات الحالية ستبقى على الجهاز. هل تريد الفصل؟')) return;
+      setSpaceId('');
+      setPendingDirty(false);
+      renderPairUI();
+      showToast('تم فصل الربط. يمكنك إدخال كود آخر.');
+    }
+    function scheduleSync() {
+      if (!getSpaceId()) return;
+      setPendingDirty(true);
+      updateSyncBadge('offline', 'بانتظار المزامنة');
+      clearTimeout(scheduleSync._t);
+      scheduleSync._t = setTimeout(() => { syncNow(false); }, 1200);
+    }
+    // ---------------- Init ----------------
+    async function init() {
+      // default UI values
+      document.getElementById('date').value = todayISO();
+      document.getElementById('filterMonth').value = currentMonthValue();
+      renderAll();
+      renderPairUI();
+
+      const code = getSpaceId();
+      if (code) {
+        showToast('جاري مزامنة البيانات...');
+        await syncNow(false);
+      } else {
+        updateSyncBadge('offline', 'وضع محلي');
+      }
+
+      // Periodic background sync
+      setInterval(() => {
+        if (getSpaceId()) syncNow(false);
+      }, 20000);
+
+      // Sync when returning to the app
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && getSpaceId()) syncNow(false);
+      });
+      window.addEventListener('online', () => {
+        if (getSpaceId()) syncNow(false);
+      });
+    }
+
+    // Pairing buttons
+    var _connectBtn = document.getElementById('connectCodeBtn');
+    if (_connectBtn) _connectBtn.addEventListener('click', connectWithCode);
+    var _codeInput = document.getElementById('pairCodeInput');
+    if (_codeInput) _codeInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); connectWithCode(); }
+    });
+    var _syncBtn = document.getElementById('syncNowBtn');
+    if (_syncBtn) _syncBtn.addEventListener('click', function() { syncNow(true); });
+    var _discBtn = document.getElementById('disconnectBtn');
+    if (_discBtn) _discBtn.addEventListener('click', disconnectSpace);
+
+    // Close modal on Escape
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+    init();
+
+    // Register service worker for app-like install/offline shell
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
+  </script>
+</body>
+</html>

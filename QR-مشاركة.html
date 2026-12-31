@@ -1,0 +1,111 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مشاركة تطبيق مصاريف البيت</title>
+  <style>
+    body { margin:0; font-family: Tahoma, Arial, sans-serif; background:#f6f7f4; color:#1f2d26; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; }
+    .card { background:#fff; border:1px solid #e6ece8; border-radius:18px; padding:20px; box-shadow:0 8px 28px rgba(31,45,38,0.07); margin-bottom:16px; }
+    h1 { margin:0 0 8px; font-size:28px; color:#1f5f45; }
+    h2 { margin:0 0 10px; font-size:18px; color:#1f5f45; }
+    p, li { line-height:1.9; color:#43544b; }
+    .muted { color:#6f7f76; font-size:14px; }
+    label { display:block; font-weight:700; margin-bottom:6px; }
+    input { width:100%; padding:13px 14px; border:1px solid #dbe5df; border-radius:12px; font-size:15px; box-sizing:border-box; direction:ltr; text-align:left; }
+    .row { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+    button { padding:12px 18px; border:none; border-radius:12px; background:#2f7d5c; color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+    button.secondary { background:#e8f3ee; color:#1f5f45; }
+    .qr-box { margin-top:18px; text-align:center; padding:20px; background:#fafcfb; border:1px dashed #d7e5dd; border-radius:16px; }
+    .qr-box img { width:260px; height:260px; max-width:100%; background:#fff; border-radius:12px; padding:10px; border:1px solid #e6ece8; }
+    .link-out { word-break: break-all; direction:ltr; text-align:left; background:#f8faf9; padding:10px 12px; border-radius:10px; border:1px solid #e6ece8; font-size:14px; }
+    .steps { padding-right:20px; margin:0; }
+    .warn { background:#fbf6ef; border:1px solid #f0e2c8; border-radius:12px; padding:12px 14px; color:#7a5a1f; font-size:14px; line-height:1.8; }
+    code { background:#f3f6f4; padding:2px 6px; border-radius:6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>مشاركة تطبيق "مصاريف البيت"</h1>
+      <p class="muted">هذه الصفحة تساعدك تعمل QR للرابط الذي سيحمّل/يفتح التطبيق.</p>
+      <div class="warn">
+        <strong>مهم:</strong> التطبيق الحالي هو <strong>تطبيق ويب (PWA)</strong> وليس ملف APK جاهز. يمكن تثبيته على الموبايل كتطبيق، ويمكن أيضاً تحويله إلى APK بعد رفعه على رابط (الخطوات بالأسفل). الربط بين موبايلي الزوجين يحتاج أن يكون التطبيق مفتوحاً من <strong>نفس الرابط</strong> على الجهازين (أو نفس النسخة) مع نفس كود الربط.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1) إنشاء QR للرابط</h2>
+      <p>بعد ما ترفع التطبيق على رابط (Netlify/GitHub Pages أو أي استضافة)، الصق الرابط هنا ليظهر QR:</p>
+      <label for="url">رابط التطبيق</label>
+      <input id="url" type="text" placeholder="https://example.com/masareef/" />
+      <div class="row">
+        <button id="makeBtn">إنشاء QR</button>
+        <button id="copyBtn" class="secondary">نسخ الرابط</button>
+      </div>
+      <div class="qr-box">
+        <img id="qrImg" alt="QR Code" src="" style="display:none;" />
+        <div id="qrEmpty" class="muted">سيظهر رمز QR هنا بعد إدخال الرابط.</div>
+        <p class="muted" style="margin:12px 0 0;">امسح الـ QR بالموبايل لفتح التطبيق.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2) أسهل طريقة لتثبيته كتطبيق (بدون APK)</h2>
+      <ol class="steps">
+        <li>ارفع مجلد التطبيق على استضافة مجانية (مثلاً Netlify Drop).</li>
+        <li>افتح الرابط على الموبايل.</li>
+        <li><strong>أندرويد:</strong> من Chrome اختر <em>تثبيت التطبيق / Add to Home screen</em>.</li>
+        <li><strong>آيفون:</strong> من Safari اضغط مشاركة ثم <em>Add to Home Screen</em>.</li>
+        <li>بعدها اكتبوا نفس كود الربط داخل التطبيق على الموبايلين.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>3) تحويله إلى APK (ملف أندرويد)</h2>
+      <p>لعمل APK حقيقي تحتاج رفع التطبيق على رابط أولاً، ثم استخدام أداة بناء:</p>
+      <ol class="steps">
+        <li>ارفع مجلد <code>masareef</code> على رابط عام (يجب أن يفتح <code>index.html</code> و <code>manifest.webmanifest</code>).</li>
+        <li>افتح موقع <strong>PWABuilder</strong> (pwabuilder.com) وضع رابط التطبيق.</li>
+        <li>اختر <strong>Package for stores</strong> ثم Android.</li>
+        <li>حمّل حزمة Android الناتجة (ستحصل على ملف APK/AAB حسب الخيارات).</li>
+        <li>وقّع/ثبّت APK على الأندرويد (قد تحتاج تفعيل تثبيت من مصادر غير معروفة للتجربة).</li>
+      </ol>
+      <p class="muted">ملاحظة: لا يمكنني إنشاء APK مباشرة على هذا الجهاز حالياً لعدم وجود Android SDK/Java/AAB tools مثبتة. لكن ملفات التطبيق جاهزة للتحويل (manifest + service worker + icons).</p>
+    </div>
+
+    <div class="card">
+      <h2>4) رابط المشاركة الحالي</h2>
+      <p class="muted">الرابط الذي سيتم وضعه في QR:</p>
+      <div class="link-out" id="linkOut">—</div>
+    </div>
+  </div>
+
+  <script>
+    const urlInput = document.getElementById('url');
+    const img = document.getElementById('qrImg');
+    const empty = document.getElementById('qrEmpty');
+    const linkOut = document.getElementById('linkOut');
+
+    function makeQR() {
+      const url = urlInput.value.trim();
+      if (!url) { alert('اكتب الرابط أولاً'); return; }
+      const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=' + encodeURIComponent(url);
+      img.src = qr;
+      img.style.display = 'inline-block';
+      empty.style.display = 'none';
+      linkOut.textContent = url;
+    }
+
+    document.getElementById('makeBtn').addEventListener('click', makeQR);
+    urlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') makeQR(); });
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const url = urlInput.value.trim();
+      if (!url) return;
+      try { await navigator.clipboard.writeText(url); alert('تم نسخ الرابط'); }
+      catch(e) { prompt('انسخ الرابط:', url); }
+    });
+  </script>
+</body>
+</html>
