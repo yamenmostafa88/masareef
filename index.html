@@ -159,6 +159,16 @@
     .mini-stat .v { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.2; }
     .mini-stat .v small { font-size: 11px; color: var(--muted); font-weight: 600; }
     .mini-stat.green .v { color: var(--green-dark); }
+    .mini-stat.rose .v { color: var(--rose); }
+
+    /* Salary card */
+    .salary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .salary-grid .mini-stat { padding: 10px 6px; }
+    .salary-grid .mini-stat .k { font-size: 11px; white-space: nowrap; }
+    .salary-grid .mini-stat .v { font-size: 17px; white-space: nowrap; }
+    .salary-grid .mini-stat .v small { font-size: 10px; }
+    .salary-bar { height: 10px; background: #eef3f0; border-radius: 20px; overflow: hidden; margin-top: 12px; }
+    .salary-bar-fill { height: 100%; width: 0%; background: var(--green); border-radius: 20px; transition: width 0.25s ease, background 0.25s ease; }
 
     /* Person cards */
     .people-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
@@ -535,6 +545,34 @@
     <main class="content">
       <!-- HOME VIEW -->
       <section class="view active" id="view-home">
+        <div class="card salary-card">
+          <div class="section-title" style="margin-bottom:10px;">
+            <h2><span class="icon">&#x1F4BC;</span> المرتب والمتبقي</h2>
+            <span class="muted" id="salaryMonthLabel" style="font-size:12px; font-weight:700;"></span>
+          </div>
+          <div class="form-group" style="margin-bottom:6px;">
+            <label for="salaryInput">اكتب المرتب الشهري (ج.م)</label>
+            <input type="number" id="salaryInput" min="0" step="0.5" inputmode="decimal" placeholder="مثال: 15000" />
+          </div>
+          <p class="hint" id="salaryHint" style="margin:0;">اكتب المرتب الشهري وهيتخصم منه مصاريف الشهر تلقائياً.</p>
+          <div class="salary-grid">
+            <div class="mini-stat">
+              <div class="k">المرتب</div>
+              <div class="v"><span id="salaryAmountView">0</span> <small>ج.م</small></div>
+            </div>
+            <div class="mini-stat">
+              <div class="k">المصروف</div>
+              <div class="v"><span id="salarySpentView">0</span> <small>ج.م</small></div>
+            </div>
+            <div class="mini-stat green" id="salaryLeftBox">
+              <div class="k">المتبقي</div>
+              <div class="v"><span id="salaryLeftView">0</span> <small>ج.م</small></div>
+            </div>
+          </div>
+          <div class="salary-bar"><div class="salary-bar-fill" id="salaryBarFill"></div></div>
+          <p class="muted" id="salaryBarText" style="margin:8px 0 0; font-size:12px; font-weight:700;"></p>
+        </div>
+
         <div class="card">
           <div class="stats-row">
             <div class="mini-stat green">
@@ -888,6 +926,7 @@
     const STORAGE_EXPENSES = 'masareef_expenses_v1';
     const STORAGE_FIXED = 'masareef_fixed_v1';
     const STORAGE_PEOPLE = 'masareef_people_v1';
+    const STORAGE_SALARIES = 'masareef_salaries_v1';
     const STORAGE_SPACE = 'masareef_space_v1'; // { code: string }
     const STORAGE_PENDING = 'masareef_pending_v1'; // { dirty: boolean }
     const REMOTE_PREFIX = 'masareef_v2_';
@@ -914,6 +953,7 @@
     let expenses = load(STORAGE_EXPENSES, null);
     let fixedItems = load(STORAGE_FIXED, null);
     let people = load(STORAGE_PEOPLE, null);
+    let salaries = load(STORAGE_SALARIES, {}); // { 'YYYY-MM': { amount, updatedAt } }
     let space = load(STORAGE_SPACE, null); // {id}
     let pending = load(STORAGE_PENDING, { dirty: false });
 
@@ -939,6 +979,15 @@
         people.updatedAt = 0;
       }
     }
+
+    if (!salaries || typeof salaries !== 'object' || Array.isArray(salaries)) salaries = {};
+    Object.keys(salaries).forEach(k => {
+      const v = salaries[k];
+      const amt = (v && typeof v === 'object') ? Number(v.amount) : Number(v);
+      if (!isFinite(amt) || amt < 0) { delete salaries[k]; return; }
+      salaries[k] = { amount: Math.round(amt * 100) / 100, updatedAt: Number((v && typeof v === 'object') ? v.updatedAt : 0) || 0 };
+    });
+    save(STORAGE_SALARIES, salaries);
 
     if (!Array.isArray(fixedItems)) {
       if (joiningFresh) {
@@ -1139,6 +1188,73 @@
         });
     }
 
+    function salaryInfoForMonth(m) {
+      if (salaries[m] && typeof salaries[m] === 'object') {
+        return { amount: Number(salaries[m].amount) || 0, explicit: true, fromMonth: m };
+      }
+      // Carry forward most recent earlier month's salary automatically until user enters a new one
+      const priorKeys = Object.keys(salaries).filter(k => k < m && salaries[k] && typeof salaries[k] === 'object').sort();
+      if (priorKeys.length) {
+        const last = priorKeys[priorKeys.length - 1];
+        return { amount: Number(salaries[last].amount) || 0, explicit: false, fromMonth: last };
+      }
+      return { amount: 0, explicit: false, fromMonth: '' };
+    }
+
+    function monthExpensesTotal(m) {
+      return visibleExpenses()
+        .filter(e => monthOf(e.date) === m)
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    }
+
+    function renderSalary() {
+      const input = document.getElementById('salaryInput');
+      if (!input) return;
+      const m = currentMonthValue();
+      const info = salaryInfoForMonth(m);
+      const sal = Math.round(info.amount * 100) / 100;
+      const spent = Math.round(monthExpensesTotal(m) * 100) / 100;
+      const left = sal > 0 ? Math.round((sal - spent) * 100) / 100 : 0;
+
+      if (document.activeElement !== input) {
+        input.value = sal > 0 ? String(sal) : '';
+      }
+
+      document.getElementById('salaryMonthLabel').textContent = monthLabel(m);
+      document.getElementById('salaryAmountView').textContent = formatMoney(sal);
+      document.getElementById('salarySpentView').textContent = formatMoney(spent);
+      document.getElementById('salaryLeftView').textContent = formatMoney(left);
+
+      const leftBox = document.getElementById('salaryLeftBox');
+      leftBox.classList.remove('green', 'rose');
+      if (sal > 0) leftBox.classList.add(left < 0 ? 'rose' : 'green');
+
+      const pctRaw = sal > 0 ? (spent / sal) * 100 : 0;
+      const fill = document.getElementById('salaryBarFill');
+      fill.style.width = Math.min(100, Math.max(0, pctRaw)) + '%';
+      fill.style.background = (sal > 0 && left < 0) ? '#d86b5d' : (pctRaw >= 80 ? '#c98a2b' : '#2f7d5c');
+
+      const barText = document.getElementById('salaryBarText');
+      if (sal <= 0) {
+        barText.textContent = 'اكتب المرتب فوق عشان نحسبلك المتبقي بعد خصم المصاريف.';
+      } else if (left < 0) {
+        barText.textContent = 'اتعدّيتوا المرتب بـ ' + formatMoney(Math.abs(left)) + ' ج.م (' + Math.round(pctRaw) + '% من المرتب)';
+      } else {
+        barText.textContent = 'المتبقي ' + formatMoney(left) + ' ج.م • صرفتوا ' + Math.round(pctRaw) + '% من المرتب';
+      }
+
+      const hint = document.getElementById('salaryHint');
+      if (sal <= 0 && spent > 0) {
+        hint.textContent = 'لسه ما كتبتش المرتب — اكتبه فوق وهنخصم منه ' + formatMoney(spent) + ' ج.م مصاريف الشهر.';
+      } else if (!info.explicit && info.amount > 0) {
+        hint.textContent = 'المرتب مكمل تلقائياً من شهر ' + monthLabel(info.fromMonth) + ' — عدّله هنا لو اتغير.';
+      } else if (info.explicit) {
+        hint.textContent = 'اتحفظ تلقائياً. كل مصروف تسجّلوه هذا الشهر بيتخصم منه فوراً.';
+      } else {
+        hint.textContent = 'اكتب المرتب الشهري وهيتخصم منه مصاريف الشهر تلقائياً.';
+      }
+    }
+
     function renderSummary() {
       const month = currentMonthValue();
       const monthExpenses = visibleExpenses().filter(e => monthOf(e.date) === month);
@@ -1255,6 +1371,7 @@
 
     function renderAll() {
       syncPeopleUI();
+      renderSalary();
       renderSummary();
       renderRecent();
       renderExpenses();
@@ -1345,7 +1462,8 @@
         updatedAt: nowTs(),
         people: { p1: people.p1, p2: people.p2, p3: people.p3 || '', updatedAt: Number(people.updatedAt) || 0 },
         fixed: fixedItems.filter(f => !f.demo),
-        expenses: expenses.filter(e => !e.demo)
+        expenses: expenses.filter(e => !e.demo),
+        salaries: salaries
       };
     }
 
@@ -1421,9 +1539,25 @@
         }
       }
 
+      const rSalaries = (r.salaries && typeof r.salaries === 'object' && !Array.isArray(r.salaries)) ? r.salaries : {};
+      const salKeys = new Set([...Object.keys(salaries), ...Object.keys(rSalaries)]);
+      const mergedSal = {};
+      salKeys.forEach(k => {
+        const l = salaries[k] ? { amount: Number(salaries[k].amount) || 0, updatedAt: Number(salaries[k].updatedAt) || 0 } : null;
+        const r0 = rSalaries[k] ? { amount: Number(rSalaries[k].amount) || 0, updatedAt: Number(rSalaries[k].updatedAt) || 0 } : null;
+        let win = null;
+        if (l && r0) win = (r0.updatedAt >= l.updatedAt) ? r0 : l;
+        else win = l || r0;
+        if (win && isFinite(win.amount) && win.amount >= 0) {
+          mergedSal[k] = { amount: Math.round(win.amount * 100) / 100, updatedAt: win.updatedAt };
+        }
+      });
+      salaries = mergedSal;
+
       save(STORAGE_EXPENSES, expenses);
       save(STORAGE_FIXED, fixedItems);
       save(STORAGE_PEOPLE, people);
+      save(STORAGE_SALARIES, salaries);
     }
 
     let syncing = false;
@@ -1590,6 +1724,30 @@
     }
 
     function bindUIEvents() {
+      // Monthly salary input (auto-save per month, expenses deduct immediately)
+      const salaryInput = document.getElementById('salaryInput');
+      if (salaryInput) {
+        const saveSalaryFromInput = () => {
+          const raw = String(salaryInput.value).trim();
+          const val = parseFloat(raw);
+          if (raw !== '' && isFinite(val) && val >= 0) {
+            salaries[currentMonthValue()] = { amount: Math.round(val * 100) / 100, updatedAt: nowTs() };
+            save(STORAGE_SALARIES, salaries);
+            scheduleSync();
+          }
+          renderSalary();
+        };
+        salaryInput.addEventListener('input', saveSalaryFromInput);
+        salaryInput.addEventListener('change', () => {
+          if (String(salaryInput.value).trim() === '') {
+            salaries[currentMonthValue()] = { amount: 0, updatedAt: nowTs() };
+            save(STORAGE_SALARIES, salaries);
+            scheduleSync();
+          }
+          saveSalaryFromInput();
+        });
+      }
+
       // Bottom navigation
       document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
         btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
