@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.masareef.app",
+      "sha256_cert_fingerprints": [
+        "FD:89:8C:2F:C3:0F:DB:84:FD:A0:E0:56:95:CC:10:F2:C5:CD:DA:32:0E:BB:61:23:A2:BC:67:5F:E9:29:06:D6"
+      ]
+    }
+  }
+]
