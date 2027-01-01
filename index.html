@@ -162,6 +162,7 @@
 
     /* Person cards */
     .people-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .people-grid.has-third { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .person-card {
       background: #fbfdfc;
       border: 1px solid var(--line);
@@ -176,6 +177,7 @@
     }
     .avatar.p1 { background: var(--green-soft); color: var(--green-dark); }
     .avatar.p2 { background: var(--sand); color: var(--sand-ink); }
+    .avatar.p3 { background: #e7f0fd; color: #2f5ea8; }
     .person-name { font-size: 14px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .person-sub { font-size: 11px; color: var(--muted); }
     .person-amt { font-size: 22px; font-weight: 800; color: var(--ink); }
@@ -254,6 +256,7 @@
     }
     .pill.p1 { background: var(--green-soft); color: var(--green-dark); }
     .pill.p2 { background: var(--sand); color: var(--sand-ink); }
+    .pill.p3 { background: #e7f0fd; color: #2f5ea8; }
     .pill.cat { background: #f3f5f3; color: #5e6e66; }
     .del-btn {
       background: none; border: none; color: #c2ccc7;
@@ -489,9 +492,17 @@
       .filter-row { flex-direction: column; }
       .filter-row .field { width: 100%; }
       .fab { left: 16px; bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom)); }
+      .people-grid.has-third { gap: 8px; }
+      .people-grid.has-third .person-card { padding: 10px 8px; }
+      .people-grid.has-third .person-top { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
+      .people-grid.has-third .avatar { width: 30px; height: 30px; font-size: 14px; border-radius: 10px; }
+      .people-grid.has-third .person-name { font-size: 12px; width: 100%; }
+      .people-grid.has-third .person-sub { display: none; }
+      .people-grid.has-third .person-amt { font-size: 17px; }
+      .people-grid.has-third .person-amt small { font-size: 10px; }
     }
     @media (max-width: 420px) {
-      .people-grid { grid-template-columns: 1fr; }
+      .people-grid:not(.has-third) { grid-template-columns: 1fr; }
       .stats-row { grid-template-columns: 1fr; }
       .mini-stat { text-align: right; display: flex; align-items: center; justify-content: space-between; }
       .mini-stat .k { margin-bottom: 0; }
@@ -561,6 +572,16 @@
               </div>
               <div class="person-amt"><span id="statP2">0</span> <small>ج.م</small></div>
             </div>
+            <div class="person-card" id="personCardP3" style="display:none;">
+              <div class="person-top">
+                <div class="avatar p3" id="avatarP3">3</div>
+                <div style="min-width:0; width:100%;">
+                  <div class="person-name" id="nameP3Label">الشخص الثالث</div>
+                  <div class="person-sub" id="subP3">صرف هذا الشهر</div>
+                </div>
+              </div>
+              <div class="person-amt"><span id="statP3">0</span> <small>ج.م</small></div>
+            </div>
           </div>
         </div>
 
@@ -591,6 +612,7 @@
                 <option value="all">الكل</option>
                 <option value="p1" id="filterPersonP1">الشخص الأول</option>
                 <option value="p2" id="filterPersonP2">الشخص الثاني</option>
+                <option value="p3" id="filterPersonP3" style="display:none;" disabled>الشخص الثالث</option>
                 <option value="shared">مشترك</option>
               </select>
             </div>
@@ -708,18 +730,22 @@
       <section class="view" id="view-settings">
         <div class="card">
           <div class="section-title">
-            <h2><span class="icon">&#x1F46B;</span> أسماء الزوجين</h2>
+            <h2><span class="icon">&#x1F46B;</span> الأسماء</h2>
           </div>
-          <p class="muted" style="margin:-4px 0 14px; font-size:13px;">اكتبوا أسماءكم عشان تظهر في التسجيل والإحصائيات.</p>
+          <p class="muted" style="margin:-4px 0 14px; font-size:13px;">اكتبوا الأسماء اللي عايزين تظهر في التسجيل والإحصائيات.</p>
           <div class="form-group">
             <label for="person1Name">اسم الشخص الأول</label>
             <input type="text" id="person1Name" placeholder="مثال: أحمد" />
           </div>
-          <div class="form-group" style="margin-bottom:0;">
+          <div class="form-group">
             <label for="person2Name">اسم الشخص الثاني</label>
             <input type="text" id="person2Name" placeholder="مثال: سارة" />
           </div>
-          <p class="hint">الأسماء بتتحفظ تلقائياً.</p>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="person3Name">اسم إضافي جنبهم (مثلاً اسم الطفل)</label>
+            <input type="text" id="person3Name" placeholder="مثال: يوسف" />
+          </div>
+          <p class="hint">الأسماء بتتحفظ تلقائياً وبتظهر في القوائم أول ما تكتبها، والمزامنة بتفضل بين التليفونين المربوطين بالكود فقط.</p>
         </div>
 
         <div class="card">
@@ -797,6 +823,7 @@
             <select id="person">
               <option value="p1" id="personOption1">الشخص الأول</option>
               <option value="p2" id="personOption2">الشخص الثاني</option>
+              <option value="p3" id="personOption3" style="display:none;" disabled>الشخص الثالث</option>
               <option value="shared">مشترك (البيت)</option>
             </select>
           </div>
@@ -900,12 +927,17 @@
 
     // Defaults
     if (!people || typeof people !== 'object') {
-      people = { p1: 'الزوج/الشريك 1', p2: 'الزوج/الشريك 2', updatedAt: nowTs() };
+      people = { p1: 'الزوج/الشريك 1', p2: 'الزوج/الشريك 2', p3: '', updatedAt: 0 };
       save(STORAGE_PEOPLE, people);
     } else {
       people.p1 = (people.p1 && String(people.p1).trim()) ? String(people.p1).trim() : 'الزوج/الشريك 1';
       people.p2 = (people.p2 && String(people.p2).trim()) ? String(people.p2).trim() : 'الزوج/الشريك 2';
-      if (!people.updatedAt) people.updatedAt = nowTs();
+      people.p3 = (people.p3 !== undefined && people.p3 !== null) ? String(people.p3).trim() : '';
+      if (typeof people.updatedAt !== 'number') people.updatedAt = 0;
+      // If names are still untouched defaults, treat as never-edited (timestamp 0) so real names from paired phone win
+      if (people.p1 === 'الزوج/الشريك 1' && people.p2 === 'الزوج/الشريك 2' && !people.p3) {
+        people.updatedAt = 0;
+      }
     }
 
     if (!Array.isArray(fixedItems)) {
@@ -913,9 +945,9 @@
         fixedItems = [];
       } else {
         fixedItems = [
-          { id: uid(), name: 'دروس الأولاد', amount: 800 },
-          { id: uid(), name: 'فواتير (كهرباء/مياه/غاز)', amount: 600 },
-          { id: uid(), name: 'إنترنت/موبايل', amount: 250 }
+          { id: uid(), name: 'دروس الأولاد', amount: 800, demo: true },
+          { id: uid(), name: 'فواتير (كهرباء/مياه/غاز)', amount: 600, demo: true },
+          { id: uid(), name: 'إنترنت/موبايل', amount: 250, demo: true }
         ];
       }
       save(STORAGE_FIXED, fixedItems);
@@ -929,8 +961,8 @@
         const y = today.getFullYear();
         const m = String(today.getMonth() + 1).padStart(2, '0');
         expenses = [
-          { id: uid(), amount: 250, category: 'food', date: `${y}-${m}-02`, note: 'خضار وفاكهة', person: 'shared', createdAt: nowTs() },
-          { id: uid(), amount: 120, category: 'transport', date: `${y}-${m}-03`, note: 'مواصلات الأسبوع', person: 'p1', createdAt: nowTs() }
+          { id: uid(), amount: 250, category: 'food', date: `${y}-${m}-02`, note: 'خضار وفاكهة', person: 'shared', createdAt: nowTs(), demo: true },
+          { id: uid(), amount: 120, category: 'transport', date: `${y}-${m}-03`, note: 'مواصلات الأسبوع', person: 'p1', createdAt: nowTs(), demo: true }
         ];
       }
       save(STORAGE_EXPENSES, expenses);
@@ -942,7 +974,7 @@
       if (!e || typeof e !== 'object') return null;
       const ne = { ...e };
       if (!ne.id) { ne.id = uid(); migrated = true; }
-      if (!ne.person || !['p1','p2','shared'].includes(ne.person)) { ne.person = 'shared'; migrated = true; }
+      if (!ne.person || !['p1','p2','p3','shared'].includes(ne.person)) { ne.person = 'shared'; migrated = true; }
       if (!ne.category) { ne.category = 'other'; migrated = true; }
       if (!ne.date) { ne.date = todayISO(); migrated = true; }
       if (typeof ne.amount !== 'number') { ne.amount = Number(ne.amount) || 0; migrated = true; }
@@ -953,10 +985,11 @@
     fixedItems = (Array.isArray(fixedItems) ? fixedItems : []).map(f => {
       if (!f || typeof f !== 'object') return null;
       return {
+        ...f,
         id: f.id || uid(),
         name: String(f.name || '').trim(),
         amount: Number(f.amount) || 0,
-        updatedAt: Number(f.updatedAt || f.createdAt || 0) || nowTs(),
+        updatedAt: Number(f.updatedAt || f.createdAt || 0) || (f.demo ? 0 : nowTs()),
         deleted: !!f.deleted
       };
     }).filter(f => f && (f.name || f.deleted));
@@ -985,6 +1018,7 @@
     function personLabel(person) {
       if (person === 'p1') return people.p1 || 'الشخص الأول';
       if (person === 'p2') return people.p2 || 'الشخص الثاني';
+      if (person === 'p3') return people.p3 || 'الشخص الثالث';
       return 'مشترك';
     }
     function formatMoney(n) {
@@ -1046,18 +1080,46 @@
     function syncPeopleUI() {
       const p1 = people.p1 || 'الشخص الأول';
       const p2 = people.p2 || 'الشخص الثاني';
+      const p3 = (people.p3 || '').trim();
       const p1Input = document.getElementById('person1Name');
       const p2Input = document.getElementById('person2Name');
+      const p3Input = document.getElementById('person3Name');
       if (p1Input && document.activeElement !== p1Input) p1Input.value = (people.p1 === 'الزوج/الشريك 1' ? '' : people.p1);
       if (p2Input && document.activeElement !== p2Input) p2Input.value = (people.p2 === 'الزوج/الشريك 2' ? '' : people.p2);
+      if (p3Input && document.activeElement !== p3Input) p3Input.value = p3;
+
       document.getElementById('personOption1').textContent = p1;
       document.getElementById('personOption2').textContent = p2;
       document.getElementById('filterPersonP1').textContent = p1;
       document.getElementById('filterPersonP2').textContent = p2;
+
+      ['personOption3', 'filterPersonP3'].forEach(id => {
+        const opt = document.getElementById(id);
+        if (!opt) return;
+        opt.textContent = p3 || 'الشخص الثالث';
+        opt.disabled = !p3;
+        opt.style.display = p3 ? '' : 'none';
+      });
+
+      const personSel = document.getElementById('person');
+      if (!p3 && personSel && personSel.value === 'p3') personSel.value = 'p1';
+      const filterSel = document.getElementById('filterPerson');
+      if (!p3 && filterSel && filterSel.value === 'p3') {
+        filterSel.value = 'all';
+        renderExpenses();
+      }
+
+      const card3 = document.getElementById('personCardP3');
+      if (card3) card3.style.display = p3 ? '' : 'none';
+      const grid = document.querySelector('.people-grid');
+      if (grid) grid.classList.toggle('has-third', !!p3);
+
       document.getElementById('nameP1Label').textContent = p1;
       document.getElementById('nameP2Label').textContent = p2;
+      document.getElementById('nameP3Label').textContent = p3 || 'الشخص الثالث';
       document.getElementById('avatarP1').textContent = (p1.trim().charAt(0) || '1');
       document.getElementById('avatarP2').textContent = (p2.trim().charAt(0) || '2');
+      document.getElementById('avatarP3').textContent = (p3.charAt(0) || '3');
     }
 
     function getFilteredExpenses() {
@@ -1087,6 +1149,7 @@
       const sharedTotal = monthExpenses.filter(e => e.person === 'shared' || !e.person).reduce((s,e)=>s+(Number(e.amount)||0),0);
       const p1Total = monthExpenses.filter(e => e.person === 'p1').reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const p2Total = monthExpenses.filter(e => e.person === 'p2').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const p3Total = monthExpenses.filter(e => e.person === 'p3').reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
       document.getElementById('heroMonth').textContent = formatMoney(monthTotal);
       document.getElementById('heroMeta').textContent = monthLabel(month) + ' • ' + monthExpenses.length + ' عملية' + (sharedTotal > 0 ? ' • مشترك: ' + formatMoney(sharedTotal) + ' ج.م' : '');
@@ -1095,10 +1158,12 @@
       document.getElementById('statRemaining').textContent = formatMoney(extra <= 0 ? 0 : extra);
       document.getElementById('statP1').textContent = formatMoney(p1Total);
       document.getElementById('statP2').textContent = formatMoney(p2Total);
+      document.getElementById('statP3').textContent = formatMoney(p3Total);
 
       const subText = sharedTotal > 0 ? ('صرف شخصي (المشترك: ' + formatMoney(sharedTotal) + ' ج.م)') : 'صرف هذا الشهر';
       document.getElementById('subP1').textContent = subText;
       document.getElementById('subP2').textContent = subText;
+      document.getElementById('subP3').textContent = subText;
     }
 
     function expenseItemHTML(e, showDelete) {
@@ -1108,7 +1173,7 @@
       const pLabel = personLabel(p);
       const personPill = p === 'shared'
         ? '<span class="pill">مشترك</span>'
-        : '<span class="pill ' + (p === 'p1' ? 'p1' : 'p2') + '">' + escapeHtml(pLabel) + '</span>';
+        : '<span class="pill ' + (p === 'p1' ? 'p1' : (p === 'p3' ? 'p3' : 'p2')) + '">' + escapeHtml(pLabel) + '</span>';
       const note = e.note ? escapeHtml(e.note) : 'بدون ملاحظة';
       return `
         <li class="expense-item">
@@ -1249,6 +1314,7 @@
 
     async function apiGetSpace(code) {
       const res = await fetch(API_BASE + remoteKeyForCode(code), { method: 'GET' });
+      if (res.status === 404) return null;
       if (!res.ok) throw new Error('get failed ' + res.status);
       const text = await res.text();
       if (!text || !text.trim()) return null;
@@ -1277,10 +1343,19 @@
       return {
         version: 1,
         updatedAt: nowTs(),
-        people: { p1: people.p1, p2: people.p2, updatedAt: Number(people.updatedAt) || nowTs() },
-        fixed: fixedItems,
-        expenses: expenses
+        people: { p1: people.p1, p2: people.p2, p3: people.p3 || '', updatedAt: Number(people.updatedAt) || 0 },
+        fixed: fixedItems.filter(f => !f.demo),
+        expenses: expenses.filter(e => !e.demo)
       };
+    }
+
+    // Remove untouched starter demo items before linking this device to a shared code
+    function clearLocalDemoItems() {
+      const beforeE = expenses.length, beforeF = fixedItems.length;
+      expenses = expenses.filter(e => !e.demo);
+      fixedItems = fixedItems.filter(f => !f.demo);
+      if (expenses.length !== beforeE) save(STORAGE_EXPENSES, expenses);
+      if (fixedItems.length !== beforeF) save(STORAGE_FIXED, fixedItems);
     }
 
     function mergeData(remote) {
@@ -1334,12 +1409,15 @@
       if (rPeople) {
         const rp1 = (rPeople.p1 && String(rPeople.p1).trim()) ? String(rPeople.p1).trim() : '';
         const rp2 = (rPeople.p2 && String(rPeople.p2).trim()) ? String(rPeople.p2).trim() : '';
+        const hasP3 = Object.prototype.hasOwnProperty.call(rPeople, 'p3');
+        const rp3 = hasP3 ? String(rPeople.p3 || '').trim() : '';
         const rTs = Number(rPeople.updatedAt || 0);
         const lTs = Number(people.updatedAt || 0);
         if (rTs >= lTs) {
           if (rp1) people.p1 = rp1;
           if (rp2) people.p2 = rp2;
-          people.updatedAt = Math.max(rTs, lTs, nowTs());
+          if (hasP3) people.p3 = rp3;
+          people.updatedAt = Math.max(rTs, lTs);
         }
       }
 
@@ -1391,7 +1469,10 @@
       btn.disabled = true;
       btn.textContent = 'جاري الاتصال...';
       try {
+        clearLocalDemoItems();
         setSpaceId(code);
+        renderAll();
+        updateSyncBadge('offline', 'جاري الاتصال...');
         // pull remote if exists, merge, then push
         const remoteData = await apiGetSpace(code);
         if (remoteData) {
@@ -1549,7 +1630,7 @@
           expenses.push({
             id: uid(),
             amount: Math.round(amount * 100) / 100,
-            person: ['p1', 'p2', 'shared'].includes(person) ? person : 'shared',
+            person: ['p1', 'p2', 'p3', 'shared'].includes(person) ? person : 'shared',
             category: categoryLabels[category] ? category : 'other',
             date: date,
             note: note,
@@ -1657,29 +1738,25 @@
         });
       }
 
-      // Couple names (auto-save)
+      // People names (auto-save: person 1, person 2, and optional extra name like child's name)
       const p1Input = document.getElementById('person1Name');
       const p2Input = document.getElementById('person2Name');
+      const p3Input = document.getElementById('person3Name');
       function saveNames() {
         const v1 = p1Input ? String(p1Input.value).trim() : '';
         const v2 = p2Input ? String(p2Input.value).trim() : '';
+        const v3 = p3Input ? String(p3Input.value).trim() : '';
         people.p1 = v1 || 'الزوج/الشريك 1';
         people.p2 = v2 || 'الزوج/الشريك 2';
+        people.p3 = v3;
         people.updatedAt = nowTs();
         save(STORAGE_PEOPLE, people);
-        renderSummary();
-        document.getElementById('personOption1').textContent = people.p1;
-        document.getElementById('personOption2').textContent = people.p2;
-        document.getElementById('filterPersonP1').textContent = people.p1;
-        document.getElementById('filterPersonP2').textContent = people.p2;
-        document.getElementById('nameP1Label').textContent = people.p1;
-        document.getElementById('nameP2Label').textContent = people.p2;
-        document.getElementById('avatarP1').textContent = (people.p1.trim().charAt(0) || '1');
-        document.getElementById('avatarP2').textContent = (people.p2.trim().charAt(0) || '2');
+        renderAll();
         scheduleSync();
       }
-      if (p1Input) { p1Input.addEventListener('input', saveNames); p1Input.addEventListener('change', saveNames); }
-      if (p2Input) { p2Input.addEventListener('input', saveNames); p2Input.addEventListener('change', saveNames); }
+      [p1Input, p2Input, p3Input].forEach(inp => {
+        if (inp) { inp.addEventListener('input', saveNames); inp.addEventListener('change', saveNames); }
+      });
 
       // Two-tap disconnect
       const discBtn = document.getElementById('disconnectBtn');
