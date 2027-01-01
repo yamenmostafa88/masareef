@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -770,8 +770,9 @@
             بعد التثبيت هيفتح كتطبيق كامل على الموبايل.
           </p>
           <p class="muted" style="margin:0; font-size:13px; line-height:1.9;">
-            <strong>لو عايز APK أندرويد:</strong> لازم رفع هذه الملفات على رابط أولاً ثم تحويلها بـ PWABuilder (لأنه لا يوجد Android SDK مثبت على هذا الجهاز حالياً). افتح ملف <span style="font-weight:700;">QR-مشاركة.html</span> الموجود مع التطبيق لعمل QR والرابط وخطوات تحويل APK.
+            <strong>تحميل ملف APK أندرويد مباشرة:</strong> يمكنك تحميل ملف التطبيق لأي موبايل من هنا:
           </p>
+          <a class="btn btn-soft btn-block" style="margin-top:10px; text-decoration:none;" href="https://github.com/yamenmostafa88/masareef/releases/download/v1.0.0/masareef.apk">تحميل تطبيق أندرويد (APK)</a>
         </div>
 
       </section>
@@ -951,8 +952,14 @@
     }).filter(Boolean);
     fixedItems = (Array.isArray(fixedItems) ? fixedItems : []).map(f => {
       if (!f || typeof f !== 'object') return null;
-      return { id: f.id || uid(), name: String(f.name || '').trim(), amount: Number(f.amount) || 0 };
-    }).filter(f => f && f.name);
+      return {
+        id: f.id || uid(),
+        name: String(f.name || '').trim(),
+        amount: Number(f.amount) || 0,
+        updatedAt: Number(f.updatedAt || f.createdAt || 0) || nowTs(),
+        deleted: !!f.deleted
+      };
+    }).filter(f => f && (f.name || f.deleted));
     if (migrated) save(STORAGE_EXPENSES, expenses);
 
     // ---------------- Helpers ----------------
@@ -1075,7 +1082,7 @@
       const monthExpenses = visibleExpenses().filter(e => monthOf(e.date) === month);
       const monthTotal = monthExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const total = visibleExpenses().reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const fixedTotal = fixedItems.reduce((s, f) => s + (Number(f.amount) || 0), 0);
+      const fixedTotal = activeFixedItems().reduce((s, f) => s + (Number(f.amount) || 0), 0);
       const extra = monthTotal - fixedTotal;
       const sharedTotal = monthExpenses.filter(e => e.person === 'shared' || !e.person).reduce((s,e)=>s+(Number(e.amount)||0),0);
       const p1Total = monthExpenses.filter(e => e.person === 'p1').reduce((s, e) => s + (Number(e.amount) || 0), 0);
@@ -1154,12 +1161,17 @@
       document.getElementById('filteredCount').textContent = '(' + rows.length + ' عملية)';
     }
 
+    function activeFixedItems() {
+      return fixedItems.filter(f => !f.deleted);
+    }
+
     function renderFixed() {
       const list = document.getElementById('fixedList');
-      if (fixedItems.length === 0) {
+      const visibleFixed = activeFixedItems();
+      if (visibleFixed.length === 0) {
         list.innerHTML = '<li class="empty">لا توجد أساسيات شهرية بعد. أضف الالتزامات الثابتة مثل الدروس والفواتير.</li>';
       } else {
-        list.innerHTML = fixedItems.map(item => `
+        list.innerHTML = visibleFixed.map(item => `
           <li class="fixed-item">
             <div>
               <div class="fixed-name">${escapeHtml(item.name)}</div>
@@ -1172,7 +1184,7 @@
           </li>
         `).join('');
       }
-      const total = fixedItems.reduce((s, f) => s + (Number(f.amount) || 0), 0);
+      const total = visibleFixed.reduce((s, f) => s + (Number(f.amount) || 0), 0);
       document.getElementById('fixedTotal').textContent = formatMoney(total);
     }
 
@@ -1293,20 +1305,29 @@
       expenses = Array.from(map.values());
 
       const fMap = new Map();
-      fixedItems.forEach(f => { if (f && f.id) fMap.set(f.id, { ...f }); });
-      rFixed.forEach(f => {
-        if (!f || !f.id) return;
-        fMap.set(f.id, { ...fMap.get(f.id), ...f, id: f.id });
-      });
+      function upsertFixed(f) {
+        if (!f || typeof f !== 'object' || !f.id) return;
+        const existing = fMap.get(f.id);
+        if (!existing) { fMap.set(f.id, { ...f }); return; }
+        const fTs = Number(f.updatedAt || 0);
+        const exTs = Number(existing.updatedAt || 0);
+        if (fTs >= exTs) fMap.set(f.id, { ...existing, ...f, id: f.id });
+      }
+      fixedItems.forEach(upsertFixed);
+      rFixed.forEach(upsertFixed);
       const seenNames = new Set();
-      fixedItems = Array.from(fMap.values()).filter(f => {
-        const name = String(f.name || '').trim();
-        if (!name) return false;
-        const key = name.toLowerCase();
+      fixedItems = Array.from(fMap.values()).map(f => {
+        f.amount = Number(f.amount) || 0;
+        f.name = String(f.name || '').trim();
+        f.deleted = !!f.deleted;
+        if (!f.updatedAt) f.updatedAt = nowTs();
+        return f;
+      }).filter(f => {
+        if (f.deleted) return true; // keep tombstones for sync
+        if (!f.name) return false;
+        const key = f.name.toLowerCase();
         if (seenNames.has(key)) return false;
         seenNames.add(key);
-        f.amount = Number(f.amount) || 0;
-        f.name = name;
         return true;
       });
 
@@ -1397,13 +1418,12 @@
       }
     }
 
-    function disconnectSpace() {
+    function doDisconnectSpace() {
       if (!getSpaceId()) return;
-      if (!confirm('فصل الربط سيجعل هذا الجهاز يعمل بشكل محلي فقط. البيانات الحالية ستبقى على الجهاز. هل تريد الفصل؟')) return;
       setSpaceId('');
       setPendingDirty(false);
       renderPairUI();
-      showToast('تم فصل الربط. يمكنك إدخال كود آخر.');
+      showToast('تم فصل الربط. البيانات الحالية باقية على جهازك.');
     }
     function scheduleSync() {
       if (!getSpaceId()) return;
@@ -1411,6 +1431,302 @@
       updateSyncBadge('offline', 'بانتظار المزامنة');
       clearTimeout(scheduleSync._t);
       scheduleSync._t = setTimeout(() => { syncNow(false); }, 1200);
+    }
+    // ---------------- UI Events & Interactions ----------------
+    function switchView(name) {
+      const target = document.getElementById('view-' + name);
+      if (!target) return;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-view') === name);
+      });
+      target.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function openModal() {
+      const modal = document.getElementById('addModal');
+      if (!modal) return;
+      document.getElementById('date').value = todayISO();
+      modal.classList.add('show');
+      setTimeout(() => {
+        const amountInput = document.getElementById('amount');
+        if (amountInput) amountInput.focus();
+      }, 180);
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('addModal');
+      if (modal) modal.classList.remove('show');
+    }
+
+    // Two-tap confirmation helper (avoids native confirm popups blocking in WebViews)
+    function confirmTap(btn, onConfirm, confirmLabel) {
+      if (btn.dataset.confirming === '1') {
+        clearTimeout(Number(btn.dataset.confirmTimer || 0));
+        resetConfirmBtn(btn);
+        onConfirm();
+        return;
+      }
+      btn.dataset.confirming = '1';
+      btn.dataset.origHtml = btn.innerHTML;
+      btn.dataset.origStyle = btn.getAttribute('style') || '';
+      btn.textContent = confirmLabel || 'تأكيد؟';
+      btn.style.background = '#fdeae8';
+      btn.style.color = '#c94f43';
+      btn.style.borderColor = '#f2c4be';
+      btn.style.fontWeight = '800';
+      if (btn.classList.contains('del-btn')) {
+        btn.style.width = 'auto';
+        btn.style.padding = '0 10px';
+        btn.style.fontSize = '12px';
+      }
+      showToast('اضغط مرة أخرى خلال 3 ثوانٍ للتأكيد');
+      btn.dataset.confirmTimer = String(setTimeout(() => resetConfirmBtn(btn), 3000));
+    }
+    function resetConfirmBtn(btn) {
+      if (!btn || btn.dataset.confirming !== '1') return;
+      clearTimeout(Number(btn.dataset.confirmTimer || 0));
+      btn.dataset.confirming = '';
+      btn.setAttribute('style', btn.dataset.origStyle || '');
+      if (btn.classList.contains('del-btn')) {
+        btn.style.width = '';
+        btn.style.padding = '';
+        btn.style.fontSize = '';
+        btn.textContent = '×';
+      } else if (btn.dataset.origHtml) {
+        btn.innerHTML = btn.dataset.origHtml;
+      }
+    }
+
+    function guessCategoryForFixed(name) {
+      const n = String(name || '');
+      if (/دروس|مدرس|تعليم|جامع|كتب/.test(n)) return 'education';
+      if (/كهرب|مياه|غاز|فاتور|فواتير|إنترنت|انترنت|موبايل/.test(n)) return 'bills';
+      if (/مواصلات|بنزين|وقود|أوبر|كار/.test(n)) return 'transport';
+      if (/علاج|دكتور|صحة|صيدلي/.test(n)) return 'health';
+      return 'home';
+    }
+
+    function bindUIEvents() {
+      // Bottom navigation
+      document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+      });
+
+      // Go to all expenses from home card
+      const goAll = document.getElementById('goAllBtn');
+      if (goAll) goAll.addEventListener('click', () => switchView('all'));
+
+      // FAB + modal open/close
+      const fab = document.getElementById('fabAdd');
+      if (fab) fab.addEventListener('click', openModal);
+      const closeBtn = document.getElementById('closeModalBtn');
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      const modalOverlay = document.getElementById('addModal');
+      if (modalOverlay) {
+        modalOverlay.addEventListener('click', (e) => {
+          if (e.target === modalOverlay) closeModal();
+        });
+      }
+
+      // Add expense form
+      const expenseForm = document.getElementById('expenseForm');
+      if (expenseForm) {
+        expenseForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const amountInput = document.getElementById('amount');
+          const amount = parseFloat(amountInput.value);
+          if (!isFinite(amount) || amount <= 0) {
+            showToast('اكتب مبلغ صحيح أكبر من صفر.');
+            amountInput.focus();
+            return;
+          }
+          const person = document.getElementById('person').value;
+          const category = document.getElementById('category').value;
+          const date = document.getElementById('date').value || todayISO();
+          const note = String(document.getElementById('note').value || '').trim();
+          expenses.push({
+            id: uid(),
+            amount: Math.round(amount * 100) / 100,
+            person: ['p1', 'p2', 'shared'].includes(person) ? person : 'shared',
+            category: categoryLabels[category] ? category : 'other',
+            date: date,
+            note: note,
+            createdAt: nowTs(),
+            updatedAt: nowTs(),
+            deleted: false
+          });
+          save(STORAGE_EXPENSES, expenses);
+          expenseForm.reset();
+          document.getElementById('date').value = todayISO();
+          closeModal();
+          renderAll();
+          scheduleSync();
+          showToast('تم حفظ المصروف بنجاح');
+        });
+      }
+
+      // Filters
+      ['filterMonth', 'filterPerson', 'filterCategory'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('change', renderExpenses);
+          el.addEventListener('input', renderExpenses);
+        }
+      });
+      const clearFilter = document.getElementById('clearFilterBtn');
+      if (clearFilter) {
+        clearFilter.addEventListener('click', () => {
+          document.getElementById('filterMonth').value = '';
+          document.getElementById('filterPerson').value = 'all';
+          document.getElementById('filterCategory').value = 'all';
+          renderExpenses();
+        });
+      }
+
+      // Add fixed monthly commitment form
+      const fixedForm = document.getElementById('fixedForm');
+      if (fixedForm) {
+        fixedForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameInput = document.getElementById('fixedName');
+          const amountInput = document.getElementById('fixedAmount');
+          const name = String(nameInput.value || '').trim();
+          const amount = parseFloat(amountInput.value);
+          if (!name) { showToast('اكتب اسم الالتزام.'); nameInput.focus(); return; }
+          if (!isFinite(amount) || amount <= 0) { showToast('اكتب مبلغ صحيح أكبر من صفر.'); amountInput.focus(); return; }
+          const existing = activeFixedItems().find(f => f.name.trim().toLowerCase() === name.toLowerCase());
+          if (existing) {
+            existing.amount = Math.round(amount * 100) / 100;
+            existing.updatedAt = nowTs();
+            showToast('تم تحديث مبلغ الالتزام الموجود.');
+          } else {
+            fixedItems.push({
+              id: uid(),
+              name: name,
+              amount: Math.round(amount * 100) / 100,
+              updatedAt: nowTs(),
+              deleted: false
+            });
+            showToast('تم إضافة الالتزام الشهري.');
+          }
+          save(STORAGE_FIXED, fixedItems);
+          fixedForm.reset();
+          renderAll();
+          scheduleSync();
+        });
+      }
+
+      // Apply this month's fixed commitments as expenses (no duplicates per month)
+      const applyFixed = document.getElementById('applyFixedBtn');
+      if (applyFixed) {
+        applyFixed.addEventListener('click', () => {
+          const items = activeFixedItems();
+          if (items.length === 0) {
+            showToast('مفيش أساسيات مضافة. أضف التزام شهري الأول.');
+            return;
+          }
+          const m = currentMonthValue();
+          let added = 0;
+          items.forEach(f => {
+            const already = expenses.some(e => !e.deleted && e.fixedId === f.id && monthOf(e.date) === m);
+            if (already) return;
+            expenses.push({
+              id: uid(),
+              fixedId: f.id,
+              amount: Number(f.amount) || 0,
+              person: 'shared',
+              category: guessCategoryForFixed(f.name),
+              date: todayISO(),
+              note: f.name + ' (أساسي)',
+              createdAt: nowTs(),
+              updatedAt: nowTs(),
+              deleted: false
+            });
+            added++;
+          });
+          if (added > 0) {
+            save(STORAGE_EXPENSES, expenses);
+            renderAll();
+            scheduleSync();
+            showToast('تم تسجيل ' + added + ' التزام من أساسيات هذا الشهر.');
+          } else {
+            showToast('أساسيات هذا الشهر مسجلة بالفعل (مفيش تكرار).');
+          }
+        });
+      }
+
+      // Couple names (auto-save)
+      const p1Input = document.getElementById('person1Name');
+      const p2Input = document.getElementById('person2Name');
+      function saveNames() {
+        const v1 = p1Input ? String(p1Input.value).trim() : '';
+        const v2 = p2Input ? String(p2Input.value).trim() : '';
+        people.p1 = v1 || 'الزوج/الشريك 1';
+        people.p2 = v2 || 'الزوج/الشريك 2';
+        people.updatedAt = nowTs();
+        save(STORAGE_PEOPLE, people);
+        renderSummary();
+        document.getElementById('personOption1').textContent = people.p1;
+        document.getElementById('personOption2').textContent = people.p2;
+        document.getElementById('filterPersonP1').textContent = people.p1;
+        document.getElementById('filterPersonP2').textContent = people.p2;
+        document.getElementById('nameP1Label').textContent = people.p1;
+        document.getElementById('nameP2Label').textContent = people.p2;
+        document.getElementById('avatarP1').textContent = (people.p1.trim().charAt(0) || '1');
+        document.getElementById('avatarP2').textContent = (people.p2.trim().charAt(0) || '2');
+        scheduleSync();
+      }
+      if (p1Input) { p1Input.addEventListener('input', saveNames); p1Input.addEventListener('change', saveNames); }
+      if (p2Input) { p2Input.addEventListener('input', saveNames); p2Input.addEventListener('change', saveNames); }
+
+      // Two-tap disconnect
+      const discBtn = document.getElementById('disconnectBtn');
+      if (discBtn) {
+        const clone = discBtn.cloneNode(true);
+        discBtn.parentNode.replaceChild(clone, discBtn);
+        clone.addEventListener('click', () => {
+          confirmTap(clone, doDisconnectSpace, 'اضغط للتأكيد');
+        });
+      }
+
+      // Delegated clicks for delete buttons (works for dynamically rendered lists)
+      document.addEventListener('click', (e) => {
+        const delExp = e.target.closest('[data-del-expense]');
+        if (delExp) {
+          e.preventDefault();
+          const id = delExp.getAttribute('data-del-expense');
+          confirmTap(delExp, () => {
+            const item = expenses.find(x => x.id === id);
+            if (item) {
+              item.deleted = true;
+              item.updatedAt = nowTs();
+              save(STORAGE_EXPENSES, expenses);
+              renderAll();
+              scheduleSync();
+              showToast('تم حذف المصروف.');
+            }
+          });
+          return;
+        }
+        const delFix = e.target.closest('[data-del-fixed]');
+        if (delFix) {
+          e.preventDefault();
+          const id = delFix.getAttribute('data-del-fixed');
+          confirmTap(delFix, () => {
+            const item = fixedItems.find(x => x.id === id);
+            if (item) {
+              item.deleted = true;
+              item.updatedAt = nowTs();
+              save(STORAGE_FIXED, fixedItems);
+              renderAll();
+              scheduleSync();
+              showToast('تم حذف الالتزام.');
+            }
+          });
+        }
+      });
     }
     // ---------------- Init ----------------
     async function init() {
@@ -1451,13 +1767,12 @@
     });
     var _syncBtn = document.getElementById('syncNowBtn');
     if (_syncBtn) _syncBtn.addEventListener('click', function() { syncNow(true); });
-    var _discBtn = document.getElementById('disconnectBtn');
-    if (_discBtn) _discBtn.addEventListener('click', disconnectSpace);
 
     // Close modal on Escape
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') closeModal();
     });
+    bindUIEvents();
     init();
 
     // Register service worker for app-like install/offline shell
