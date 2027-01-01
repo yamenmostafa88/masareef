@@ -1,69 +1,64 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تحميل تطبيق مصاريف البيت (APK)</title>
-  <style>
-    body { margin:0; font-family: Tahoma, Arial, sans-serif; background:#f6f7f4; color:#1f2d26; }
-    .wrap { max-width: 820px; margin: 0 auto; padding: 24px 16px 40px; }
-    .card { background:#fff; border:1px solid #e6ece8; border-radius:18px; padding:20px; box-shadow:0 8px 28px rgba(31,45,38,0.07); margin-bottom:16px; }
-    h1 { margin:0 0 8px; font-size:28px; color:#1f5f45; }
-    h2 { margin:0 0 10px; font-size:18px; color:#1f5f45; }
-    p, li { line-height:1.9; color:#43544b; }
-    .muted { color:#6f7f76; font-size:14px; }
-    .qr-box { margin-top:14px; text-align:center; padding:20px; background:#fafcfb; border:1px dashed #d7e5dd; border-radius:16px; }
-    .qr-box img { width:280px; height:280px; max-width:100%; background:#fff; border-radius:12px; padding:10px; border:1px solid #e6ece8; }
-    .link-out { word-break: break-all; direction:ltr; text-align:left; background:#f8faf9; padding:10px 12px; border-radius:10px; border:1px solid #e6ece8; font-size:14px; margin:10px 0; }
-    .btn { display:inline-block; padding:12px 18px; border-radius:12px; background:#2f7d5c; color:#fff; font-weight:700; text-decoration:none; }
-    .warn { background:#fbf6ef; border:1px solid #f0e2c8; border-radius:12px; padding:12px 14px; color:#7a5a1f; font-size:14px; line-height:1.8; }
-    .ok { background:#eef7f2; border:1px solid #d6e8de; border-radius:12px; padding:12px 14px; color:#245842; font-size:14px; line-height:1.8; }
-    ol { padding-right:20px; margin:0; }
-    code { background:#f3f6f4; padding:2px 6px; border-radius:6px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصاريف البيت — تحميل تطبيق أندرويد APK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Cairo', Tahoma, sans-serif; background: #f6f7f4; color: #1f2937; direction: rtl; }
+  .page { max-width: 780px; margin: 0 auto; padding: 24px 18px 36px; }
+  .card { background: #fff; border-radius: 24px; padding: 26px 22px; box-shadow: 0 10px 35px rgba(47,125,92,.10); text-align: center; border: 1px solid #e5ece7; }
+  .badge { display: inline-block; background: #e7f4ee; color: #2f7d5c; font-weight: 800; font-size: 14px; padding: 6px 16px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { color: #2f7d5c; margin: 4px 0 6px; font-size: 32px; font-weight: 800; }
+  .sub { color: #4b5563; margin: 0 0 16px; font-size: 15px; }
+  .qrbox { background: #fff; border: 3px dashed #2f7d5c; border-radius: 22px; padding: 14px; display: inline-block; margin: 6px auto 12px; }
+  .qrbox img { width: 280px; height: 280px; display: block; }
+  .url { direction: ltr; unicode-bidi: isolate; font-size: 11.5px; color: #2f7d5c; word-break: break-all; background: #f0f7f3; padding: 8px 12px; border-radius: 10px; display: block; max-width: 560px; margin: 4px auto 0; }
+  .steps { text-align: right; margin: 22px auto 0; max-width: 640px; }
+  .steps h2 { color: #2f7d5c; font-size: 20px; margin: 0 0 10px; }
+  ol { margin: 0; padding-right: 22px; line-height: 1.95; font-size: 15px; font-weight: 600; }
+  li b { color: #2f7d5c; }
+  .note { margin-top: 16px; background: #fff8e6; border: 1px solid #f5d67b; color: #7c5a0a; border-radius: 14px; padding: 11px 15px; font-size: 13.5px; line-height: 1.85; text-align: right; }
+  .alt { margin-top: 16px; font-size: 13.5px; color: #4b5563; text-align: center; line-height: 1.9; }
+  .alt a { color: #2f7d5c; font-weight: 700; direction: ltr; unicode-bidi: isolate; display: inline-block; word-break: break-all; }
+  .btn { display: inline-block; margin-top: 16px; background: #2f7d5c; color: #fff !important; text-decoration: none; padding: 12px 26px; border-radius: 14px; font-weight: 800; font-size: 17px; }
+  @media print { body { background: #fff; } .page { padding: 4px; } .card { box-shadow: none; border: none; padding: 8px; } .noprint { display: none; } }
+</style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="page">
     <div class="card">
-      <h1>QR لتحميل / تثبيت تطبيق "مصاريف البيت"</h1>
-      <p class="muted">امسح الـ QR بالموبايل لفتح التطبيق.</p>
-      <div class="qr-box">
-        <img alt="QR Code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAAH0AQMAAADxGE3JAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACe0lEQVR4nO3dPW7jMBCG4TFSqPQRdBQdTTqajqIjuHQRiKvhDH8kOwukCmi+XxFsNHy43YA/Wq0IIX+ZKdR5psch6M85rMeATUYvfp0GH0U8Ht+2X5ORIQ75llvSi5fH8IgDtJgz4/F4vLeXR/RSmswi1p62THxyDR6P/zyf+0eossndp8bj8fj/9J8YGxB8/yKHD2VyPB7/OT7F+oeX0/rDpv/F/gWPx/fj65zWH0t1/vmoJ0/B4/Ft+9fkDiLZ/yp4PL4XX/qPthhNXGLULWaMMwyx9BX20p7weHzbXnyBoXkeg3yDob+mAeLllN0ezr7+wOPxvfrpeLDlAXb+eXp/Ivj6o1yu7lIFj8f36y2j6yEuUYL50qLM+9Lmun7B4/Ht+ikfUAzeRWKDCFXs/Ymh+PQX4PH4vr34AUeKHnH4+xdLnt58NX3dnPB4fJt+8of6goQtMXz9YfenIZfTy5mX/oHH4/v15fzTZsgD0vtX4f35xev9CR6Pb8/b+uNe3Z/m80vNmg83RCTdn77uP/B4fH9+ikXzkoec9i/X5PKKx+Mb9/pTX9C2f+LlXjPH0atPe1p/1P0Dj8f37NP6o74krc4vNvch2OLktH/B4/H4ewg+QJK3WLlcrnr/sRIej2/ZX5M/MaG/6BZlOvQYh9sJxi3Pg8fjO/dTqPM8X5DM8eEmb79fY8Hj8S37Nf1R0verbqmsXsujT27FXarg8fi+vZXLJ2r2snv5cf+Cx+M/08eUAbr/qD+O6duTuTr/wOPx+Jfv32k2d6UDxSw+PR6Pb9lLHvCmf1gu5xfn+088Ht+rr3PqP5Y17l/S/7+huexf8Hh8r56Qv8s/xFdU53mPN0AAAAAASUVORK5CYII=
-" />
-        <p class="muted" style="margin:12px 0 0;">الرابط داخل الـ QR:</p>
-        <div class="link-out">https://david-forum-phases-decades.trycloudflare.com/</div>
-        <a class="btn" href="https://david-forum-phases-decades.trycloudflare.com/" target="_blank" rel="noopener">فتح التطبيق</a>
+      <div class="badge">تطبيق أندرويد أصلي • APK</div>
+      <h1>مصاريف البيت</h1>
+      <p class="sub">برنامج مصاريف الزوجين — نسخة تطبيق للموبايل يتثبّت زي أي تطبيق</p>
+      <div>
+        <div class="qrbox"><img src="data:image/png;base64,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" alt="QR Code تحميل التطبيق"></div>
       </div>
-    </div>
+      <div><div class="url">https://github.com/yamenmostafa88/masareef/releases/download/v1.0.0/masareef.apk</div></div>
+      <a class="btn noprint" href="https://github.com/yamenmostafa88/masareef/releases/download/v1.0.0/masareef.apk">تحميل ملف التطبيق (masareef.apk)</a>
 
-    <div class="card">
-      <h2>مهم (واضح)</h2>
-      <div class="warn">
-        الملف <strong>APK</strong> الحقيقي لا يمكنني توليده تلقائياً من على هذا الجهاز الآن لأن أدوات بناء أندرويد غير مثبتة، وخدمة تحويل PWABuilder تعذّر الاتصال بها من الجهاز حالياً. 
-        <br>لكن أجهزت لك <strong>QR يفتح التطبيق مباشرة</strong>، ويمكن تثبيته على الموبايل كتطبيق، وأيضاً جهزت رابط/طريقة تحويله إلى APK.
+      <div class="steps">
+        <h2>طريقة التثبيت على الموبايلين (لك و لزوجتك):</h2>
+        <ol>
+          <li><b>امسحوا الكود</b> بكاميرا الموبايل واضغطوا على الرابط اللي هيظهر — هيتم تحميل ملف <b>masareef.apk</b> مباشرة.</li>
+          <li>افتحوا الملف بعد ما ينزل (من قائمة التحميلات أو الإشعارات) واضغطوا <b>«تثبيت» (Install)</b>.</li>
+          <li>لو الموبايل سأل عن «التثبيت من مصادر غير معروفة»، اضغطوا <b>«سماح»</b> — ده طبيعي لأي APK بيتثبّت خارج Google Play.</li>
+          <li>بعد ما التطبيق يفتح عند الاتنين، اكتبوا <b>نفس كود الربط</b> على الموبايلين علشان المصاريف والمشتريات تتزامن أوتوماتيك بينكم.</li>
+        </ol>
       </div>
-    </div>
 
-    <div class="card">
-      <h2>تثبيته كتطبيق على الموبايل (الأسهل)</h2>
-      <ol>
-        <li>امسح الـ QR وافتح الرابط على الموبايل.</li>
-        <li><strong>أندرويد (Chrome):</strong> من القائمة ⋮ اختر <em>Install app</em> أو <em>إضافة إلى الشاشة الرئيسية</em>.</li>
-        <li><strong>آيفون (Safari):</strong> مشاركة ثم <em>Add to Home Screen</em>.</li>
-        <li>بعد التثبيت افتح التطبيق، وادخلوا على <strong>الإعدادات</strong> واكتبوا <strong>نفس الكود</strong> على موبايلي الزوج والزوجة ثم اضغطوا <strong>اتصال بالكود</strong>.</li>
-      </ol>
-    </div>
-
-    <div class="card">
-      <h2>لو عايز APK فعلي</h2>
-      <div class="ok">
-        استخدم هذا الرابط داخل PWABuilder لتحويله إلى Android package (APK/AAB):<br>
-        <div class="link-out" style="margin-top:8px;">https://david-forum-phases-decades.trycloudflare.com/</div>
-        1) افتح pwabuilder.com <br>
-        2) ضع الرابط فوق <br>
-        3) اختر Package for stores &gt; Android &gt; Generate / Download
+      <div class="note">
+        <b>ملاحظة مهمة:</b> لو فتحت رابط الموقع القديم قبل كده وشفت 404، امسح بيانات المتصفح أو افتح الرابط الجديد ده (رابط GitHub الرسمي) لأنه بيتحمّل مباشرة من غير كاش المتصفح. المزامنة بين الموبايلين بتشتغل بالإنترنت، وأي مصروف يتسجل والنت مقطوع بيتحفظ على الجهاز ويتزامن أول ما النت يرجع.
       </div>
-      <p class="muted" style="margin-top:10px;">ملاحظة: رابط الـ QR المؤقت يعمل طالما النفق/السيرفر شغال على هذا الجهاز. إذا تقفل، ستحتاج ترفع المجلد على استضافة ثابتة (Netlify/GitHub Pages) ثم نعمل QR دائم.</p>
+
+      <div class="alt">
+        رابط بديل للتحميل: <a href="https://yamenmostafa88.github.io/masareef/masareef.apk">https://yamenmostafa88.github.io/masareef/masareef.apk</a><br>
+        أو افتح نسخة المتصفح وثبّتها من قائمة المتصفح: <a href="https://yamenmostafa88.github.io/masareef/">https://yamenmostafa88.github.io/masareef/</a>
+      </div>
     </div>
   </div>
 </body>
